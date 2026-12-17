@@ -1,0 +1,87 @@
+// Schema CSDL cho webapp đặt sân cầu lông
+// Tài liệu: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING // vừa đặt, chờ chủ sân xác nhận
+  CONFIRMED // đã xác nhận
+  CANCELLED // đã huỷ
+  COMPLETED // đã chơi xong
+}
+
+enum PaymentMethod {
+  ON_SITE // trả tại sân (mặc định)
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  phone     String    @unique
+  email     String?   @unique
+  role      Role      @default(CUSTOMER)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+}
+
+model Court {
+  id          String      @id @default(cuid())
+  name        String // VD: "Sân 1"
+  description String?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  prices      PriceRule[]
+  bookings    Booking[]
+}
+
+// Bảng giá theo khung giờ (VD: 5h-17h giá thường, 17h-22h giờ vàng)
+model PriceRule {
+  id           String @id @default(cuid())
+  courtId      String
+  court        Court  @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  dayOfWeek    Int? // 0 = Chủ nhật ... 6 = Thứ bảy; null = áp dụng mọi ngày
+  startMinute  Int // phút tính từ 00:00, VD 17:00 = 1020
+  endMinute    Int
+  pricePerHour Int // VND
+
+  @@index([courtId])
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  courtId       String
+  court         Court         @relation(fields: [courtId], references: [id])
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  startTime     DateTime
+  endTime       DateTime
+  totalPrice    Int // VND
+  status        BookingStatus @default(PENDING)
+  paymentMethod PaymentMethod @default(ON_SITE)
+  paymentStatus PaymentStatus @default(UNPAID)
+  note          String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([courtId, startTime])
+  @@index([userId])
+}

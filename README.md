@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏸 Webapp đặt sân cầu lông
 
-## Getting Started
+Ứng dụng web cho phép khách xem lịch trống và đặt sân cầu lông trực tuyến. Thanh toán mặc định là **trả tại sân**.
 
-First, run the development server:
+## Công nghệ
+
+| Thành phần | Lựa chọn |
+| --- | --- |
+| Frontend + Backend | Next.js (App Router, TypeScript) |
+| Giao diện | Tailwind CSS, font Be Vietnam Pro |
+| Cơ sở dữ liệu | PostgreSQL 17 |
+| ORM | Prisma 7 (driver adapter `pg`) |
+| Môi trường dev | Docker + Docker Compose |
+| Triển khai (dự kiến) | Vercel, CI bằng GitHub Actions, tự động hoá bằng n8n |
+
+## Chạy nhanh bằng Docker (khuyên dùng)
+
+Yêu cầu: đã cài [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sau khi chạy:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- App: http://localhost:3000
+- Kiểm tra kết nối CSDL: http://localhost:3000/api/health
+- Adminer (xem CSDL trên web): http://localhost:8080 (System: PostgreSQL, Server: `db`, User/Password/Database: `badminton`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Container app tự chạy migration khi khởi động. Muốn có dữ liệu mẫu (4 sân và bảng giá), chạy thêm:
 
-## Learn More
+```bash
+docker compose exec app npm run db:seed
+```
 
-To learn more about Next.js, take a look at the following resources:
+Dừng: `docker compose down`. Xoá luôn dữ liệu CSDL: `docker compose down -v`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Chạy trên máy (không dùng Docker cho app)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Yêu cầu: Node.js 22 trở lên.
 
-## Deploy on Vercel
+```bash
+cp .env.example .env
+docker compose up -d db      # chỉ bật PostgreSQL
+npm install                  # tự chạy prisma generate
+npm run db:migrate           # tạo bảng
+npm run db:seed              # dữ liệu mẫu
+npm run dev                  # http://localhost:3000
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Các lệnh hay dùng
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Lệnh | Tác dụng |
+| --- | --- |
+| `npm run dev` | Chạy app ở chế độ dev |
+| `npm run build` / `npm start` | Build và chạy bản production |
+| `npm run lint` | Kiểm tra code bằng ESLint |
+| `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm run db:migrate` | Tạo migration mới khi sửa `prisma/schema.prisma` |
+| `npm run db:deploy` | Áp migration có sẵn (dùng khi triển khai) |
+| `npm run db:seed` | Nạp dữ liệu mẫu |
+| `npm run db:studio` | Mở Prisma Studio để xem/sửa dữ liệu |
+
+## Cấu trúc thư mục
+
+```
+.
+├── prisma/
+│   ├── schema.prisma        # Mô hình dữ liệu: User, Court, PriceRule, Booking
+│   ├── migrations/          # Lịch sử thay đổi CSDL
+│   └── seed.ts              # Dữ liệu mẫu
+├── public/                  # Ảnh, icon tĩnh
+├── src/
+│   ├── app/                 # Trang và API (App Router)
+│   │   ├── api/health/      # GET /api/health: kiểm tra app + CSDL
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   ├── components/          # Component giao diện dùng chung
+│   ├── lib/
+│   │   └── prisma.ts        # Prisma Client dùng chung
+│   ├── types/               # Kiểu TypeScript dùng chung
+│   └── generated/prisma/    # Prisma Client sinh tự động (không commit)
+├── Dockerfile               # Các stage: dev, builder, runner (production)
+├── docker-compose.yml       # db + app + adminer cho môi trường dev
+├── prisma.config.ts         # Cấu hình Prisma CLI
+└── .env.example             # Mẫu biến môi trường
+```
+
+## Mô hình dữ liệu
+
+- **User**: khách đặt sân hoặc chủ sân (`role`: `CUSTOMER` / `ADMIN`), định danh bằng số điện thoại.
+- **Court**: sân cầu lông (Sân 1, Sân 2, ...).
+- **PriceRule**: giá theo khung giờ cho từng sân, có thể khác nhau theo thứ trong tuần.
+- **Booking**: một lượt đặt sân, gồm giờ bắt đầu/kết thúc, tổng tiền, trạng thái (`PENDING`, `CONFIRMED`, `CANCELLED`, `COMPLETED`). Thanh toán mặc định `ON_SITE` (trả tại sân), `paymentStatus` = `UNPAID` cho tới khi chủ sân thu tiền.
+
+## Build image production
+
+```bash
+docker build --target runner -t badminton-booking .
+docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." badminton-booking
+```
+
+## Lộ trình
+
+1. ✅ Lập kế hoạch trên Trello
+2. ✅ Thiết kế giao diện trên Figma
+3. ✅ Dựng nền dự án: GitHub + Docker (repo này)
+4. ⏳ Viết tính năng với Antigravity (Next.js + PostgreSQL)
+5. ⏳ CI/CD với GitHub Actions
+6. ⏳ Triển khai lên Vercel
+7. ⏳ Tự động hoá (thông báo, nhắc lịch) với n8n

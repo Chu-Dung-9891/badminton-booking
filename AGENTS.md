@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Ghi chú dự án (đặt sân cầu lông)
+
+- Giao diện, nội dung hiển thị và comment viết bằng tiếng Việt.
+- Truy cập CSDL qua `prisma` trong `src/lib/prisma.ts`; không tạo PrismaClient mới ở nơi khác.
+- Sửa `prisma/schema.prisma` thì chạy `npm run db:migrate` và commit cả thư mục `prisma/migrations`.
+- Thanh toán mặc định là trả tại sân (`PaymentMethod.ON_SITE`).
+- Trước khi commit: `npm run lint && npm run typecheck && npm run build`.
