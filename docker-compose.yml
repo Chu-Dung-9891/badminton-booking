@@ -27,6 +27,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-badminton}:${POSTGRES_PASSWORD:-badminton}@db:5432/${POSTGRES_DB:-badminton}?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:?Thiếu SESSION_SECRET trong file .env, xem .env.example}
       WATCHPACK_POLLING: "true"
     ports:
       - "3000:3000"

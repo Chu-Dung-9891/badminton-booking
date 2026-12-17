@@ -78,7 +78,10 @@ npm run dev                  # http://localhost:3000
 │   │   └── page.tsx
 │   ├── components/          # Component giao diện dùng chung
 │   ├── lib/
-│   │   └── prisma.ts        # Prisma Client dùng chung
+│   │   ├── prisma.ts        # Prisma Client dùng chung
+│   │   ├── dal.ts           # getCurrentUser / requireUser / requireAdmin
+│   │   ├── session.ts       # Tạo/đọc/xoá cookie phiên đăng nhập
+│   │   └── password.ts      # Băm và kiểm tra mật khẩu
 │   ├── types/               # Kiểu TypeScript dùng chung
 │   └── generated/prisma/    # Prisma Client sinh tự động (không commit)
 ├── Dockerfile               # Các stage: dev, builder, runner (production)
@@ -94,11 +97,31 @@ npm run dev                  # http://localhost:3000
 - **PriceRule**: giá theo khung giờ cho từng sân, có thể khác nhau theo thứ trong tuần.
 - **Booking**: một lượt đặt sân, gồm giờ bắt đầu/kết thúc, tổng tiền, trạng thái (`PENDING`, `CONFIRMED`, `CANCELLED`, `COMPLETED`). Thanh toán mặc định `ON_SITE` (trả tại sân), `paymentStatus` = `UNPAID` cho tới khi chủ sân thu tiền.
 
+## Đăng nhập và phân quyền
+
+- Trang **/dang-ky**: khách tự tạo tài khoản bằng họ tên, số điện thoại (10 số), email (không bắt buộc) và mật khẩu (≥ 8 ký tự, có chữ và số). Tài khoản tự đăng ký luôn là `CUSTOMER`.
+- Trang **/dang-nhap**: đăng nhập bằng số điện thoại + mật khẩu. Đăng nhập xong khách về trang chủ, chủ sân về `/admin`.
+- Tài khoản chủ sân mẫu (sau khi chạy `npm run db:seed`): SĐT `0900000000`, mật khẩu `admin123`.
+- Mật khẩu băm bằng `scrypt` (có sẵn trong Node). Phiên đăng nhập là JWT ký bằng `SESSION_SECRET`, lưu trong cookie `httpOnly`, hạn 7 ngày.
+- Khu vực `/admin/*` chỉ dành cho `ADMIN`: `src/proxy.ts` chặn sớm, và trang vẫn tự kiểm tra lại bằng CSDL.
+
+Cách dùng trong code của các nhánh khác:
+
+```tsx
+import { getCurrentUser, requireUser, requireAdmin } from "@/lib/dal";
+
+const user = await getCurrentUser(); // null nếu chưa đăng nhập
+const me = await requireUser("/lich-su"); // chưa đăng nhập → chuyển sang /dang-nhap?next=/lich-su
+const admin = await requireAdmin(); // không phải ADMIN → về trang chủ
+```
+
+Các hàm này đọc cookie, nên component gọi chúng phải nằm trong `<Suspense>` (dự án bật `cacheComponents`). Server Action và Route Handler cũng phải tự gọi `requireUser`/`requireAdmin`, không dựa vào việc nút đã bị ẩn trên giao diện.
+
 ## Build image production
 
 ```bash
 docker build --target runner -t badminton-booking .
-docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." badminton-booking
+docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." -e SESSION_SECRET="..." badminton-booking
 ```
 
 ## Lộ trình
