@@ -32,14 +32,16 @@ enum PaymentStatus {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  name      String
-  phone     String    @unique
-  email     String?   @unique
-  role      Role      @default(CUSTOMER)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  bookings  Booking[]
+  id           String    @id @default(cuid())
+  name         String
+  phone        String    @unique
+  email        String?   @unique
+  // Mật khẩu đã băm bằng scrypt (dạng "salt:hash"); null = tài khoản chưa đặt mật khẩu, không đăng nhập được
+  passwordHash String?
+  role         Role      @default(CUSTOMER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
 }
 
 model Court {

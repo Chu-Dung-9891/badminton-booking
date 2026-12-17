@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { prisma } from "../src/lib/prisma";
+import { hashPassword } from "../src/lib/password";
 
 // Dữ liệu mẫu: 4 sân, mỗi sân có giá thường và giá giờ vàng
 async function main() {
@@ -21,11 +22,18 @@ async function main() {
     });
   }
 
-  await prisma.user.upsert({
+  // Tài khoản chủ sân mẫu: SĐT 0900000000, mật khẩu admin123 (đổi ngay khi triển khai thật)
+  const admin = await prisma.user.upsert({
     where: { phone: "0900000000" },
     update: {},
     create: { name: "Chủ sân", phone: "0900000000", role: "ADMIN" },
   });
+  if (!admin.passwordHash) {
+    await prisma.user.update({
+      where: { id: admin.id },
+      data: { passwordHash: await hashPassword("admin123") },
+    });
+  }
 
   console.log("Đã tạo dữ liệu mẫu.");
 }
