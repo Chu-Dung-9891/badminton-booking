@@ -14,7 +14,7 @@
 - Thêm `.github/workflows/ci.yml`:
   - Kích hoạt khi `push` và `pull_request` vào `develop`, `main`; `concurrency` hủy lần chạy cũ trên cùng nhánh.
   - `ubuntu-latest`, Node 22 có cache npm, `timeout-minutes: 15`.
-  - Các bước: `npm ci` → `npm run lint` → `npm run typecheck` → `npm test` → `npm run build`.
+  - Các bước: `npm ci` → `npm run lint` → `npm run typecheck` (`next typegen && tsc --noEmit`) → `npm test` → `npm run build`.
   - Biến môi trường giả `DATABASE_URL=postgresql://ci:ci@localhost:5432/ci`, `SESSION_SECRET` dài 32+ ký tự: build không cần PostgreSQL vì các trang đọc CSDL đều nằm trong `<Suspense>` (Partial Prerendering).
 - `README.md`: thêm badge CI đầu trang và dòng `npm test` trong bảng lệnh.
 - `docs/ci-cd.md`: mô tả pipeline, cách chạy thử trên máy, hướng dẫn bật Branch protection cho `develop` (bắt buộc PR + check `Lint, typecheck, test & build`).

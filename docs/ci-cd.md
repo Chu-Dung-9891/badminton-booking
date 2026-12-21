@@ -29,7 +29,7 @@ flowchart LR
 | --- | --- | --- |
 | Cài thư viện | `npm ci` | Cài đúng phiên bản trong `package-lock.json`; `postinstall` tự chạy `prisma generate` |
 | Lint | `npm run lint` | ESLint (cấu hình Next.js) |
-| Typecheck | `npm run typecheck` | `tsc --noEmit` |
+| Typecheck | `npm run typecheck` | `next typegen` (sinh kiểu route như `LayoutProps` vào `.next/types`) rồi `tsc --noEmit` |
 | Test | `npm test` | Vitest chạy toàn bộ `src/**/*.test.ts` |
 | Build | `npm run build` | Build production Next.js |
 
