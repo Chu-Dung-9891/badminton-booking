@@ -21,7 +21,7 @@ flowchart LR
   B --> C[npm ci]
   C --> D[npm run lint]
   D --> E[npm run typecheck]
- 5 --> F["npm test<br/>(Vitest)"]
+  E --> F["npm test<br/>(Vitest)"]
   F --> G[npm run build]
 ```
 
