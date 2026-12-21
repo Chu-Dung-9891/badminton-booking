@@ -28,12 +28,14 @@
 
 ## Minh chứng "pipeline bắt lỗi" (điền sau khi push)
 
-1. **Lần chạy đỏ** — commit cố ý làm hỏng test `src/lib/booking.test.ts` (đổi kỳ vọng `160_000` → `999_000`):
-   - Link Actions: `<dán link>`
-   - Ảnh chụp log bước **Chạy test**: `<đính ảnh>` (thấy `FAIL src/lib/booking.test.ts` và `expected ... to deeply equal`)
-2. **Lần chạy xanh** — commit `git revert` khôi phục test:
-   - Link Actions: `<dán link>`
-   - Ảnh chụp tab Actions xanh + log `Tests 27 passed`: `<đính ảnh>`
+1. **Lần chạy đỏ** — commit cố ý làm hỏng test `src/lib/booking.test.ts` (đổi kỳ vọng `160_000` → `999_000`, commit `0713cd2`):
+   - Link Actions: https://github.com/MeowNgu-1808/badminton-booking/actions/runs/50857182736
+   - Job `Lint, typecheck, test & build` đỏ ở bước **Chạy test**: `FAIL src/lib/booking.test.ts > calcPrice > tính giá thường trong khung 05:00–17:00` — `AssertionError: expected { ok: true, totalPrice: 160000 } to deeply equal { ok: true, totalPrice: 999000 }` (`Tests 1 failed | 26 passed (27)`).
+2. **Lần chạy xanh** — commit `git revert` khôi phục test (commit `14d44f9`):
+   - Link Actions: https://github.com/MeowNgu-1808/badminton-booking/actions/runs/50857388084
+   - Toàn bộ các bước xanh, log bước **Chạy test**: `Test Files 2 passed (2)`, `Tests 27 passed (27)`.
+
+> Ghi chú: tài khoản `MeowNgu-1808` hiện chỉ có quyền đọc ở repo gốc `Chu-Dung-9891/badminton-booking` (không push/không tạo nhánh `develop`, không cấu hình được Actions/Secrets/Branch protection) nên 2 lần chạy trên được thực hiện trên fork `MeowNgu-1808/badminton-booking` nhánh `develop` (dùng đúng `.github/workflows/ci.yml` của nhánh này). Khi được cấp quyền ghi và duyệt workflow ở repo gốc, có thể chạy lại kịch bản tương tự trực tiếp trên nhánh PR.
 
 Lệnh thực hiện:
 
