@@ -119,6 +119,7 @@ Một số điểm kỹ thuật đáng chú ý khi làm với Next.js 16:
 - `src/lib/auth-validation.test.ts` (13 test): `normalizePhone`, `validateRegister`, `safeNextPath` (chặn open redirect).
 - `src/lib/booking.ts`: do nhánh `feature/booking` của K.Nam chưa gộp vào `develop`, bản hàm thuần tối thiểu (`calcPrice`, `isOverlap`) được viết theo đúng đặc tả `docs/prompts/k-nam.md` để CI có thể import và test. Khi gộp `feature/booking`, giữ một bản duy nhất và đối chiếu chữ ký `calcPrice` (hiện trả `{ ok: true, totalPrice } | { ok: false, error }`).
 - `.github/workflows/ci.yml`: chạy trên `push`/`pull_request` vào `develop`, `main`; `concurrency` hủy lần chạy cũ; Node 22 cache npm; các bước `npm ci → npm run lint → npm run typecheck → npm test → npm run build`; biến môi trường giả (`DATABASE_URL`, `SESSION_SECRET`) để build không cần CSDL vì mọi truy vấn nằm sau `<Suspense>`.
+- `package.json`: script `typecheck` đổi thành `next typegen && tsc --noEmit` — Next.js 16 sinh kiểu route (`LayoutProps`, kiểu `params`…) vào `.next/types`; trên máy sạch (CI) chưa có thư mục này nên `tsc` báo `TS2304: Cannot find name 'LayoutProps'`. Lỗi được phát hiện ở lần chạy workflow đầu tiên trên GitHub và đã sửa bằng bước `next typegen` trước khi kiểm tra kiểu.
 - `README.md`: badge CI và dòng mô tả lệnh `npm test`.
 - `docs/ci-cd.md`: hướng dẫn pipeline, chạy thử trên máy, cách bật Branch protection cho `develop` (bắt buộc PR + check `Lint, typecheck, test & build`).
 
