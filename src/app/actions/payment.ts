@@ -177,8 +177,9 @@ export async function cancelBooking(
     return { ok: false, message: "Lượt đặt vừa thay đổi, vui lòng tải lại trang và thử lại." };
   }
 
-  revalidatePath("/lich-su");
-  revalidatePath(`/thanh-toan/${bookingId}`);
+  // Không revalidate trong action: với bộ lọc "Sắp tới", lượt đặt vừa hủy sẽ biến mất
+  // khỏi danh sách và hộp thoại bị đóng trước khi kịp hiện thông báo "Đã hủy" + nhắc hoàn tiền.
+  // Danh sách được làm mới qua router.refresh() khi khách bấm "Đóng".
   return {
     ok: true,
     message:
