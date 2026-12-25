@@ -1,24 +1,42 @@
 # Prompt theo từng bước cho Tr.Huyền
 Phần việc: khung admin (sidebar + thanh trên) và header khách dùng chung cho cả nhóm, dashboard Tổng quan, Lịch đặt sân, Người dùng, bản mobile của các màn đó, deploy Vercel và sơ đồ kiến trúc (Ngày 10). Nhánh: `feature/admin-dashboard`.
 
-**Làm Bước 5–6 (khung admin + header) trước và mở PR sớm**, vì trang admin của Q.Phước và header của các bạn khác nằm trong khung này.
+**Làm xong Bước 8–10 (khung admin, header, mở PR) càng sớm càng tốt**, vì trang admin của Q.Phước và header của các bạn khác nằm trong khung này.
 Cách dùng: làm lần lượt từ trên xuống. Mỗi khối là **một lần dán** vào AI. Đợi AI làm xong, tự kiểm tra trên trình duyệt, thấy ổn mới dán khối tiếp theo. Mở chat mới cũng được, vì bước nào cũng bảo AI đọc lại `docs/prompts/quy-tac-chung.md`.
 
-## Bước 1. Thiết kế bản mobile (Figma)
+## Bước 1. Figma mobile: Tổng quan (admin)
 
-_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm, chọn khung desktop đã có của màn đó trước khi chạy để AI giữ đúng màu và component. Mỗi màn chạy một lần._
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
 
 ```
-Từ màn desktop "Tổng quan (admin)" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; thanh trên nền trắng có nút menu 3 gạch, logo CL, avatar; sidebar thành ngăn kéo trượt từ trái (vẽ thêm 1 khung lúc ngăn kéo mở, nền #0F172A, lớp phủ mờ); 4 thẻ số liệu lưới 2×2; biểu đồ cột 7 ngày rộng hết; "Lượt đặt gần đây" thành danh sách thẻ.
-
-Từ màn desktop "Lịch đặt sân (admin)" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; chọn ngày ở trên, chip lọc trạng thái cuộn ngang; mỗi lượt đặt một thẻ (khách + SĐT, sân, giờ, tổng tiền, badge trạng thái và thanh toán, các nút Xác nhận / Đã thu tiền / Hoàn thành / Hủy ở cuối).
-
-Từ màn desktop "Người dùng (admin)" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; ô tìm kiếm, chip lọc vai trò cuộn ngang; mỗi người một thẻ (avatar chữ cái đầu, họ tên, SĐT, badge vai trò, số lượt đặt).
-
-Từ màn desktop "Header khách" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; header cao 56: logo CL trái, nút menu phải; vẽ thêm khung lúc menu mở (danh sách Trang chủ, Tìm sân, Lịch sử đặt, tên người dùng, Đăng xuất).
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Tổng quan (admin)" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: thanh trên nền trắng có nút menu 3 gạch, logo CL, avatar; sidebar thành ngăn kéo trượt từ trái (vẽ thêm 1 khung lúc ngăn kéo mở, nền #0F172A, lớp phủ mờ); 4 thẻ số liệu lưới 2×2; biểu đồ cột 7 ngày rộng hết; "Lượt đặt gần đây" thành danh sách thẻ.
 ```
 
-## Bước 2. Chuẩn bị máy và tạo nhánh
+## Bước 2. Figma mobile: Lịch đặt sân (admin)
+
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
+
+```
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Lịch đặt sân (admin)" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: chọn ngày ở trên, chip lọc trạng thái cuộn ngang; mỗi lượt đặt một thẻ (khách + SĐT, sân, giờ, tổng tiền, badge trạng thái và thanh toán, các nút Xác nhận / Đã thu tiền / Hoàn thành / Hủy ở cuối).
+```
+
+## Bước 3. Figma mobile: Người dùng (admin)
+
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
+
+```
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Người dùng (admin)" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: ô tìm kiếm, chip lọc vai trò cuộn ngang; mỗi người một thẻ (avatar chữ cái đầu, họ tên, SĐT, badge vai trò, số lượt đặt).
+```
+
+## Bước 4. Figma mobile: Header khách
+
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
+
+```
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Header khách" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: header cao 56: logo CL trái, nút menu phải; vẽ thêm khung lúc menu mở (danh sách Trang chủ, Tìm sân, Lịch sử đặt, tên người dùng, Đăng xuất).
+```
+
+## Bước 5. Chuẩn bị máy và tạo nhánh
 
 _Dán vào Antigravity_
 
@@ -36,7 +54,7 @@ Giúp tôi chuẩn bị máy để làm repo https://github.com/Chu-Dung-9891/ba
 Chưa viết code chức năng ở bước này.
 ```
 
-## Bước 3. Đọc luật và lập kế hoạch
+## Bước 6. Đọc luật và lập kế hoạch
 
 _Dán vào Antigravity_
 
@@ -48,7 +66,7 @@ Phần của tôi: khung admin dùng chung (src/app/admin/layout.tsx, sidebar, t
 Chưa viết code. Trả lời tôi: (a) tóm tắt luật cần theo trong 5 gạch đầu dòng, (b) danh sách file sẽ tạo/sửa, (c) kế hoạch theo đúng các bước tôi sẽ giao tiếp theo. Có chỗ nào trong repo khác với mô tả ở trên thì báo tôi.
 ```
 
-## Bước 4. Đồng bộ màu cũ
+## Bước 7. Đồng bộ màu cũ
 
 _Dán vào Antigravity_
 
@@ -60,7 +78,7 @@ Tìm trong src/ mọi class emerald, zinc, gray, neutral còn sót (các trang �
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 5. Khung admin (desktop + mobile)
+## Bước 8. Khung admin (desktop + mobile)
 
 _Dán vào Antigravity_
 
@@ -76,7 +94,7 @@ Xong bước này commit và push luôn để mở PR sớm (tôi sẽ báo nhó
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 6. Header khách (desktop + mobile)
+## Bước 9. Header khách (desktop + mobile)
 
 _Dán vào Antigravity_
 
@@ -88,7 +106,7 @@ Chỉnh src/components/site-header.tsx, user-menu.tsx (và nav-links.tsx nếu d
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 7. Mở PR sớm cho khung giao diện
+## Bước 10. Mở PR sớm cho khung giao diện
 
 _Dán vào Antigravity_
 
@@ -108,12 +126,12 @@ Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi c
 Ghi chú: PR này chỉ gồm khung giao diện; dashboard làm tiếp trên nhánh feature/admin-pages tạo từ develop sau khi PR này được gộp (hoặc từ chính nhánh này nếu chưa gộp).
 ```
 
-## Bước 8. Trang Tổng quan
+## Bước 11. Trang Tổng quan
 
 _Dán vào Antigravity_
 
 ```
-Tiếp tục trên nhánh feature/admin-pages, theo docs/prompts/quy-tac-chung.md. Nhánh này chưa có thì tạo: git fetch origin rồi git checkout -b feature/admin-pages origin/develop (nếu PR khung giao diện chưa gộp thì tạo từ feature/admin-dashboard), push -u.
+Tiếp tục trên nhánh feature/admin-pages, theo docs/prompts/quy-tac-chung.md.
 
 Làm /admin (requireAdmin trong Suspense):
 - 4 thẻ số liệu: Doanh thu hôm nay, Doanh thu tháng này (tổng totalPrice của Booking paymentStatus PAID hoặc status COMPLETED), Lượt đặt hôm nay (khác CANCELLED), Tỉ lệ lấp sân hôm nay (giờ đã đặt / tổng giờ mở cửa của sân isActive theo PriceRule); mỗi thẻ so với hôm qua hoặc tháng trước (mũi tên xanh/đỏ, %).
@@ -124,7 +142,7 @@ Làm /admin (requireAdmin trong Suspense):
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 9. Trang Lịch đặt sân
+## Bước 12. Trang Lịch đặt sân
 
 _Dán vào Antigravity_
 
@@ -136,7 +154,7 @@ Làm /admin/lich-dat: chọn ngày (?ngay=), chip lọc trạng thái, bảng l�
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 10. Trang Người dùng
+## Bước 13. Trang Người dùng
 
 _Dán vào Antigravity_
 
@@ -148,7 +166,7 @@ Làm /admin/nguoi-dung: tìm theo tên/SĐT, chip lọc vai trò (Khách hàng /
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 11. Kiểm tra, push và mở PR dashboard
+## Bước 14. Kiểm tra, push và mở PR dashboard
 
 _Dán vào Antigravity_
 
@@ -166,7 +184,7 @@ Kết thúc phần việc:
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 12. Deploy Vercel và sơ đồ kiến trúc (Ngày 10)
+## Bước 15. Deploy Vercel và sơ đồ kiến trúc (Ngày 10)
 
 _Dán vào Antigravity_
 
@@ -179,7 +197,7 @@ Nhánh feature/vercel từ develop mới nhất, theo docs/prompts/quy-tac-chung
 5. Thêm link web vào README.md, commit, push, viết mô tả PR vào develop. Nhắc tôi chụp trang Vercel deploy thành công và web chạy thật.
 ```
 
-## Bước 13. Cập nhật khi develop có code mới (dùng lại nhiều lần)
+## Bước 16. Cập nhật khi develop có code mới (dùng lại nhiều lần)
 
 _Dán vào Antigravity_
 
