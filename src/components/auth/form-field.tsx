@@ -23,7 +23,7 @@ export function FormField({
   const describedBy = error ? `${name}-error` : hint ? `${name}-hint` : undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+      <label htmlFor={name} className="text-xs font-semibold text-slate-700">
         {label}
         {required && <span className="text-red-600"> *</span>}
       </label>
@@ -37,8 +37,8 @@ export function FormField({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`h-11 rounded-lg border bg-white px-3 text-base text-zinc-900 outline-none transition focus:ring-2 focus:ring-emerald-500 dark:bg-zinc-900 dark:text-zinc-100 ${
-          error ? "border-red-500" : "border-zinc-300 dark:border-zinc-700"
+        className={`h-11 w-full rounded-[10px] border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 transition focus:outline-none focus:ring-2 focus:ring-green-600/30 focus:border-green-600 ${
+          error ? "border-red-600" : "border-slate-300"
         }`}
       />
       {error ? (
@@ -46,7 +46,7 @@ export function FormField({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${name}-hint`} className="text-xs text-zinc-500">
+        <p id={`${name}-hint`} className="text-xs text-slate-500">
           {hint}
         </p>
       ) : null}

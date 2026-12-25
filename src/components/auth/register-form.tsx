@@ -16,7 +16,7 @@ export function RegisterForm() {
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="next" value={next} />
       {state?.message && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="rounded-[10px] bg-red-50 px-3 py-2 text-sm text-red-600">
           {state.message}
         </p>
       )}
@@ -46,15 +46,15 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-11 rounded-lg bg-emerald-600 font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+        className="h-11 rounded-[10px] bg-green-600 font-medium text-sm text-white transition hover:bg-green-700 disabled:opacity-50"
       >
         {pending ? "Đang tạo tài khoản…" : "Đăng ký"}
       </button>
-      <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-center text-sm text-slate-500">
         Đã có tài khoản?{" "}
         <Link
           href={next ? `/dang-nhap?next=${encodeURIComponent(next)}` : "/dang-nhap"}
-          className="font-medium text-emerald-600 hover:underline"
+          className="font-medium text-green-700 hover:underline"
         >
           Đăng nhập
         </Link>
