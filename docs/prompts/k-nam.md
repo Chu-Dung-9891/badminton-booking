@@ -1,73 +1,174 @@
-# Prompt cho K.Nam
+# Prompt theo từng bước cho K.Nam
+Phần việc: trang chủ, tìm sân, chi tiết sân và chọn giờ, đặt sân có chống trùng lịch, bản mobile các màn đó, ERD (Ngày 1) và thông báo đặt sân qua n8n (Ngày 10). Nhánh: `feature/booking`.
+Cách dùng: làm lần lượt từ trên xuống. Mỗi khối là **một lần dán** vào AI. Đợi AI làm xong, tự kiểm tra trên trình duyệt, thấy ổn mới dán khối tiếp theo. Mở chat mới cũng được, vì bước nào cũng bảo AI đọc lại `docs/prompts/quy-tac-chung.md`.
 
-> Prompt dùng với Antigravity (hoặc công cụ AI khác). Mỗi khối code là một prompt, copy nguyên khối dán vào.
-> Màu, font, component lấy từ [docs/design-system.md](../design-system.md), nên giao diện của cả nhóm giống nhau.
+## Bước 1. Thiết kế bản mobile (Figma)
 
-## 1. Figma (Ngày 1–2)
-
-Dùng prompt design system chung của nhóm (anh Dũng gửi). Thay dòng **"Dữ liệu mẫu: ..."** bằng dòng đầu tiên dưới đây để khớp dữ liệu thật trong app, và thay dòng **"MÀN CẦN LÀM: ..."** bằng từng dòng còn lại (mỗi màn chạy một lần):
-
-```
-Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), giá 05:00–17:00 là 80.000đ/giờ, giờ vàng 17:00–22:00 là 120.000đ/giờ, định dạng tiền "320.000đ".
-
-MÀN CẦN LÀM: Trang chủ (khách) – banner lớn tiêu đề Display "Đặt sân cầu lông chỉ trong 1 phút", ô chọn ngày + nút "Tìm sân trống"; bên dưới lưới thẻ 4 sân (tên sân, giá từ 80.000đ/giờ, nhãn Còn trống hôm nay, nút Đặt ngay); dải 3 bước Chọn sân → Chọn giờ → Xác nhận.
-
-MÀN CẦN LÀM: Tìm sân (khách) – thanh lọc trên cùng (ngày, khung giờ từ–đến), danh sách thẻ sân trống phù hợp, mỗi thẻ có giá thường/giờ vàng và số khung còn trống.
-
-MÀN CẦN LÀM: Chi tiết sân và chọn giờ (khách) – bên trái thông tin sân và thanh chọn 7 ngày; giữa là lưới khung giờ 05:00–22:00 mỗi ô 1 giờ, ô trống viền xám, ô đã đặt nền xám chữ "Đã đặt", ô đang chọn nền xanh chữ trắng, ô giờ vàng có chấm vàng; bên phải thẻ nổi "Tóm tắt đặt sân" (sân, ngày, giờ, tổng tiền 240.000đ) và nút "Xác nhận đặt sân".
-```
-
-## 2. Code chức năng (Ngày 4–7, nhánh `feature/booking`)
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm, chọn khung desktop đã có của màn đó trước khi chạy để AI giữ đúng màu và component. Mỗi màn chạy một lần._
 
 ```
-Bạn đang làm trong repo badminton-booking: webapp đặt sân cầu lông bằng Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Prisma 7 + PostgreSQL, đã có đăng nhập/phân quyền.
+Từ màn desktop "Trang chủ" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; header cao 56 có logo CL và nút menu 3 gạch; banner tiêu đề 28/36, ô chọn ngày và nút "Tìm sân trống" rộng hết; thẻ sân 1 cột; dải 3 bước xếp dọc.
 
-Trước khi viết code, đọc kỹ: AGENTS.md, README.md, docs/design-system.md, prisma/schema.prisma, prisma/seed.ts, src/lib/dal.ts, src/app/actions/auth.ts (mẫu Server Action + useActionState), src/components/auth/form-field.tsx. Next.js 16 khác nhiều so với bản bạn biết: khi không chắc API nào, đọc tài liệu trong node_modules/next/dist/docs/ thay vì đoán.
+Từ màn desktop "Tìm sân" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; bộ lọc gọn trong một thẻ (ngày, khung giờ từ–đến, nút Lọc); danh sách thẻ sân 1 cột.
 
-Quy tắc chung (cả nhóm 5 người đều theo):
-1. Git: làm trên nhánh feature/booking tạo từ develop (git checkout develop && git pull && git checkout -b feature/booking). Commit nhỏ, message tiếng Việt. Xong thì push và mở Pull Request vào develop, không push thẳng vào develop/main.
-2. Giao diện: đúng docs/design-system.md. Chỉ dùng các class Tailwind có trong file đó (green, slate, amber, red, blue). Không dùng emerald/zinc/gray, không tự thêm màu hex, font hay thư viện UI (shadcn, MUI...). Toàn bộ chữ hiển thị, thông báo lỗi và comment bằng tiếng Việt, tiền dạng 320.000đ.
-3. CSDL: chỉ dùng `prisma` từ src/lib/prisma.ts, kiểu từ @/generated/prisma/client. Không sửa prisma/schema.prisma (chỉ N.Trường được sửa, để tránh xung đột migration); cần thêm cột thì báo nhóm trước.
-4. Đăng nhập: lấy người dùng bằng getCurrentUser/requireUser/requireAdmin trong src/lib/dal.ts. Component gọi các hàm này (hoặc đọc cookies/searchParams) phải nằm trong <Suspense> vì dự án bật cacheComponents. Mỗi Server Action phải tự gọi requireUser/requireAdmin và tự kiểm tra dữ liệu đầu vào ở server, không tin việc nút đã ẩn trên giao diện.
-5. Phạm vi: chỉ tạo/sửa các file thuộc phần của mình dưới đây. Cần sửa file chung (site-header, layout, lib của người khác) thì sửa tối thiểu và ghi rõ trong mô tả PR.
-6. Trước mỗi commit chạy: npm run lint && npm run typecheck && npm run build, phải qua hết. Chạy thử bằng docker compose up hoặc npm run dev, dữ liệu mẫu bằng npm run db:seed (tài khoản chủ sân 0900000000 / admin123).
-7. Làm từng bước, mỗi bước xong thì cho tôi xem file đã đổi và cách thử trước khi làm bước tiếp.
-
-PHẦN CỦA TÔI: khách tìm sân trống, xem chi tiết sân, chọn giờ, đặt sân, và chống đặt trùng lịch.
-
-File thuộc phần tôi: src/app/page.tsx (trang chủ), src/app/san/** , src/app/actions/booking.ts , src/lib/booking.ts , src/components/booking/**. Trang thanh toán /thanh-toan/[id] và lịch sử /lich-su do N.Trường làm: tôi chỉ chuyển hướng sang đó.
-
-Việc cần làm:
-1. src/lib/booking.ts (hàm thuần, không gọi CSDL, dễ viết test): 
-   - calcPrice(priceRules, startTime, endTime): tính tổng tiền theo PriceRule (giá theo giờ, khung tính theo phút từ 00:00, dayOfWeek null = mọi ngày, có dayOfWeek thì ưu tiên). Một lượt đặt vắt qua 2 khung giá (vd 16:00–18:00) thì tính từng phần. Giờ tính theo Asia/Ho_Chi_Minh.
-   - isOverlap(a, b): hai khoảng [start, end) trùng khi a.start < b.end và a.end > b.start.
-   - Trả về lỗi tiếng Việt nếu khung giờ không có giá (sân đóng cửa).
-2. Trang chủ /: banner, ô chọn ngày + nút "Tìm sân trống" dẫn tới /san?ngay=YYYY-MM-DD, lưới thẻ các sân đang hoạt động (isActive), giá "từ 80.000đ/giờ".
-3. /san: lọc theo ngày (mặc định hôm nay) và khung giờ, liệt kê sân đang hoạt động còn khung trống, mỗi thẻ có giá thường/giờ vàng và số khung trống.
-4. /san/[id]?ngay=YYYY-MM-DD: thông tin sân, thanh chọn 7 ngày tới, lưới khung 1 giờ trong giờ mở cửa theo PriceRule (mẫu là 05:00–22:00). Ô đã có Booking (trạng thái khác CANCELLED) hoặc đã qua giờ thì khóa. Cho chọn nhiều ô liền nhau, thẻ "Tóm tắt đặt sân" tính tiền ngay (dùng calcPrice), ô ghi chú, nút "Xác nhận đặt sân". Chưa đăng nhập thì nút dẫn tới /dang-nhap?next=<trang hiện tại>.
-5. Server Action createBooking trong src/app/actions/booking.ts:
-   - requireUser() đầu tiên; kiểm tra sân tồn tại và đang hoạt động, giờ hợp lệ, không ở quá khứ, tối thiểu 1 giờ, tối đa 4 giờ, không đặt quá 30 ngày tới.
-   - TÍNH LẠI giá ở server bằng calcPrice, không tin giá gửi từ trình duyệt.
-   - CHỐNG TRÙNG LỊCH: trong một prisma.$transaction, khóa theo sân (SELECT pg_advisory_xact_lock(hashtext(courtId)) qua $executeRaw) rồi tìm Booking cùng courtId, status khác CANCELLED, có startTime < end và endTime > start; có thì trả lỗi "Khung giờ này vừa có người đặt, vui lòng chọn giờ khác", không có thì tạo Booking (status PENDING, paymentMethod ON_SITE, paymentStatus UNPAID). Giải thích cho tôi vì sao cần khóa (2 người bấm cùng lúc).
-   - Thành công thì revalidatePath trang sân và redirect tới /thanh-toan/<bookingId>.
-6. Viết đoạn hướng dẫn thử chống trùng: mở 2 trình duyệt, 2 tài khoản, đặt cùng sân cùng giờ, chỉ 1 người thành công.
-
-Xong thì: chạy lint/typecheck/build, chụp màn hình trang chủ, tìm sân, chọn giờ, lỗi trùng lịch (minh chứng), push và mở PR feature/booking → develop.
+Từ màn desktop "Chi tiết sân và chọn giờ" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; thông tin sân ở trên; thanh 7 ngày cuộn ngang; lưới khung giờ 3 cột; thẻ "Tóm tắt đặt sân" thu gọn dính đáy màn hình (giờ đã chọn, tổng tiền, nút "Xác nhận đặt sân" rộng hết).
 ```
 
-## 3. Vẽ ERD (Ngày 1)
+## Bước 2. Vẽ ERD (Ngày 1, nếu chưa làm)
+
+_Dán vào Antigravity_
 
 ```
-Đọc prisma/schema.prisma của repo badminton-booking. Viết sơ đồ ERD bằng Mermaid (erDiagram) cho 4 bảng User, Court, PriceRule, Booking: đủ cột, kiểu, khóa chính/khóa ngoại, quan hệ 1-n (User–Booking, Court–Booking, Court–PriceRule) và các enum. Sau đó giải thích ngắn bằng tiếng Việt ý nghĩa từng bảng và từng quan hệ để tôi đưa vào báo cáo. Lưu vào docs/erd.md.
+Đọc prisma/schema.prisma của repo badminton-booking. Viết ERD bằng Mermaid (erDiagram) cho User, Court, PriceRule, Booking: đủ cột, kiểu, khóa chính/khóa ngoại, quan hệ 1-n (User–Booking, Court–Booking, Court–PriceRule) và các enum. Kèm giải thích ngắn tiếng Việt từng bảng và từng quan hệ cho báo cáo. Lưu vào docs/erd.md (commit cùng nhánh feature/booking ở bước sau).
 ```
 
-## 4. Thông báo đặt sân mới bằng n8n (Ngày 10)
+## Bước 3. Chuẩn bị máy và tạo nhánh
+
+_Dán vào Antigravity_
 
 ```
-Repo badminton-booking đã có chức năng đặt sân (createBooking trong src/app/actions/booking.ts). Tôi muốn mỗi lượt đặt mới thì n8n gửi thông báo cho chủ sân qua Telegram (và/hoặc email). Làm trên nhánh feature/n8n-notify từ develop.
+Giúp tôi chuẩn bị máy để làm repo https://github.com/Chu-Dung-9891/badminton-booking trên nhánh feature/booking. Dùng lệnh hợp với terminal của tôi (Windows PowerShell thì dùng copy thay cho cp). Làm lần lượt, báo kết quả từng việc, lỗi thì dừng lại giải thích.
 
-1. Trong app: thêm src/lib/notify.ts với hàm notifyNewBooking(booking) gửi POST JSON tới biến môi trường N8N_WEBHOOK_URL (gồm mã đặt, tên + SĐT khách, tên sân, ngày, giờ bắt đầu–kết thúc theo giờ Việt Nam, tổng tiền dạng 240.000đ, ghi chú). Không có biến thì bỏ qua. Gọi sau khi tạo Booking thành công, dùng after() của Next.js (đọc node_modules/next/dist/docs) để không làm chậm người dùng; lỗi gửi thì chỉ console.error, không làm hỏng việc đặt sân. Thêm N8N_WEBHOOK_URL vào .env.example và docker-compose.yml (service app).
-2. Hướng dẫn tôi dựng workflow n8n từng bước: node Webhook (POST) → node Telegram (Send Message, tạo bot qua @BotFather, lấy chat id) và/hoặc node Gmail/Send Email. Viết sẵn nội dung tin nhắn tiếng Việt dùng biểu thức n8n, ví dụ "🏸 Đặt sân mới: Sân 2, 18:00–20:00 ngày 20/12, khách Nguyễn Văn A (0912…), 240.000đ".
-3. Xuất workflow ra file JSON lưu ở docs/n8n/thong-bao-dat-san.json (không chứa token), thêm mục hướng dẫn vào README.md.
-4. Nhắc tôi chụp màn hình: workflow n8n, lần chạy thành công, tin nhắn Telegram/email nhận được. Mở PR vào develop.
+1. Chưa có repo thì git clone về; có rồi thì xem git status, còn thay đổi chưa commit thì hỏi tôi, không tự xoá.
+2. Kiểm tra git config user.name và user.email là tài khoản GitHub của tôi (chưa có thì hỏi tôi để đặt).
+3. git fetch origin, git checkout develop, git pull. 
+4. Tạo nhánh của tôi: git checkout -b feature/booking (nhánh đã có thì checkout nó rồi git merge origin/develop). Push thử: git push -u origin feature/booking. Bị từ chối quyền (403) thì dừng lại, bảo tôi nhờ anh Dũng thêm tài khoản tôi làm collaborator của repo.
+5. Tạo .env từ .env.example nếu chưa có (không commit .env). Kiểm tra Node.js >= 22 và Docker Desktop đang chạy.
+6. docker compose up -d db, npm install, npm run db:migrate, npm run db:seed.
+7. npm run dev rồi cho tôi thử: http://localhost:3000/api/health thấy ok; đăng nhập /dang-nhap bằng 0900000000 / admin123 rồi vào /admin.
+8. npm run lint && npm run typecheck && npm run build phải qua hết.
+Chưa viết code chức năng ở bước này.
+```
+
+## Bước 4. Đọc luật và lập kế hoạch
+
+_Dán vào Antigravity_
+
+```
+Tôi là K.Nam, làm repo badminton-booking trên nhánh feature/booking. Đọc kỹ: docs/prompts/quy-tac-chung.md (luật bắt buộc cho mọi bước sau), AGENTS.md, README.md, docs/design-system.md (cả mục Mobile), prisma/schema.prisma, prisma/seed.ts, src/lib/dal.ts, src/app/actions/auth.ts (mẫu Server Action + useActionState), src/components/auth/form-field.tsx, và các thư mục đã có trong src/app.
+
+Phần của tôi: khách tìm sân trống, xem chi tiết sân, chọn giờ, đặt sân, chống đặt trùng lịch. File của tôi: src/app/page.tsx (trang chủ), src/app/san/**, src/app/actions/booking.ts, src/lib/booking.ts, src/components/booking/**. Trang /thanh-toan/[id] và /lich-su do N.Trường làm, tôi chỉ chuyển hướng sang. Lưu ý: nhánh CI của N.Trường có thể đã thêm src/lib/booking.ts và test, kiểm tra develop trước để dùng lại, không viết trùng.
+
+Chưa viết code. Trả lời tôi: (a) tóm tắt luật cần theo trong 5 gạch đầu dòng, (b) danh sách file sẽ tạo/sửa, (c) kế hoạch theo đúng các bước tôi sẽ giao tiếp theo. Có chỗ nào trong repo khác với mô tả ở trên thì báo tôi.
+```
+
+## Bước 5. Hàm tính giá và kiểm tra trùng giờ
+
+_Dán vào Antigravity_
+
+```
+Tiếp tục trên nhánh feature/booking, theo docs/prompts/quy-tac-chung.md.
+
+Làm src/lib/booking.ts (hàm thuần, không gọi CSDL). Nếu develop đã có file này thì đọc, dùng lại và bổ sung chỗ thiếu, không viết lại từ đầu.
+- calcPrice(priceRules, startTime, endTime): tính tổng tiền theo PriceRule (giá theo giờ, khung theo phút từ 00:00, dayOfWeek riêng ưu tiên hơn null), lượt vắt qua 2 khung giá (vd 16:00–18:00) thì tính từng phần, giờ theo Asia/Ho_Chi_Minh; khung không có giá thì trả lỗi tiếng Việt "Sân không mở cửa vào khung giờ này".
+- isOverlap(a, b): [start, end) trùng khi a.start < b.end và a.end > b.start.
+- Nếu repo đã có vitest thì viết thêm test cho các trường hợp trên và chạy npm test.
+
+Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
+```
+
+## Bước 6. Trang chủ
+
+_Dán vào Antigravity_
+
+```
+Tiếp tục trên nhánh feature/booking, theo docs/prompts/quy-tac-chung.md.
+
+Làm lại src/app/page.tsx theo design system: banner tiêu đề "Đặt sân cầu lông chỉ trong 1 phút", ô chọn ngày + nút "Tìm sân trống" dẫn tới /san?ngay=YYYY-MM-DD; lưới thẻ các sân isActive (tên, "từ 80.000đ/giờ" lấy giá thấp nhất trong PriceRule, nút "Đặt ngay" tới /san/[id]); dải 3 bước Chọn sân → Chọn giờ → Xác nhận. Mobile: 1 cột, nút rộng hết.
+
+Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
+```
+
+## Bước 7. Trang tìm sân
+
+_Dán vào Antigravity_
+
+```
+Tiếp tục trên nhánh feature/booking, theo docs/prompts/quy-tac-chung.md.
+
+Làm /san: lọc theo ngày (mặc định hôm nay) và khung giờ từ–đến qua searchParams, liệt kê sân isActive còn khung trống trong khoảng đó; mỗi thẻ có giá thường/giờ vàng và số khung 1 giờ còn trống. Lấy Booking của cả ngày bằng một truy vấn rồi tính bằng isOverlap, không truy vấn trong vòng lặp. Có trạng thái rỗng "Không còn sân trống, thử ngày khác".
+
+Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
+```
+
+## Bước 8. Trang chi tiết sân và chọn giờ
+
+_Dán vào Antigravity_
+
+```
+Tiếp tục trên nhánh feature/booking, theo docs/prompts/quy-tac-chung.md.
+
+Làm /san/[id]?ngay=YYYY-MM-DD:
+- Thông tin sân, thanh chọn 7 ngày tới.
+- Lưới khung 1 giờ trong giờ mở cửa theo PriceRule (mẫu 05:00–22:00). Ô đã có Booking (khác CANCELLED) ghi "Đã đặt" và khóa; ô đã qua giờ khóa; ô giờ vàng có chấm vàng.
+- Chọn nhiều ô liền nhau (client component), thẻ "Tóm tắt đặt sân" tính tiền ngay bằng calcPrice, ô ghi chú. Nút "Xác nhận đặt sân" tạm thời chưa gửi (bước sau làm). Chưa đăng nhập thì nút dẫn tới /dang-nhap?next=<trang hiện tại>.
+- Mobile: lưới 3 cột, thẻ tóm tắt dính đáy màn hình.
+
+Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
+```
+
+## Bước 9. Đặt sân và chống trùng lịch
+
+_Dán vào Antigravity_
+
+```
+Tiếp tục trên nhánh feature/booking, theo docs/prompts/quy-tac-chung.md.
+
+Làm Server Action createBooking trong src/app/actions/booking.ts và nối vào nút "Xác nhận đặt sân":
+- requireUser() đầu tiên; kiểm tra sân tồn tại và isActive, giờ hợp lệ, không ở quá khứ, 1–4 giờ, không quá 30 ngày tới.
+- TÍNH LẠI giá ở server bằng calcPrice, không tin giá từ trình duyệt.
+- Trong một prisma.$transaction: khóa theo sân bằng $executeRaw`SELECT pg_advisory_xact_lock(hashtext(${courtId}))`, tìm Booking cùng sân, status khác CANCELLED, startTime < end và endTime > start. Có thì trả lỗi "Khung giờ này vừa có người đặt, vui lòng chọn giờ khác". Không có thì tạo Booking (PENDING, ON_SITE, UNPAID).
+- Giải thích cho tôi vì sao cần khóa (2 người bấm cùng lúc).
+- Thành công thì revalidatePath trang sân và redirect tới /thanh-toan/<bookingId>.
+- Chỉ tôi cách thử: 2 trình duyệt, 2 tài khoản, đặt cùng sân cùng giờ, chỉ 1 người thành công.
+
+Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
+```
+
+## Bước 10. Kiểm tra, push và mở PR
+
+_Dán vào Antigravity_
+
+```
+Tiếp tục trên nhánh feature/booking, theo docs/prompts/quy-tac-chung.md.
+
+Kết thúc phần việc:
+1. Thử lại toàn bộ phần của tôi ở khổ 1440px và 390px (DevTools, chế độ điện thoại), liệt kê lỗi nếu có và sửa.
+2. npm run lint && npm run typecheck && npm run build phải qua hết.
+3. git merge origin/develop vào nhánh (sau git fetch origin) để chắc không xung đột; có xung đột thì giải thích từng file, chờ tôi đồng ý mới sửa.
+4. Commit (tiếng Việt), git push.
+5. Viết sẵn tiêu đề và mô tả Pull Request feature/booking → develop: tóm tắt, danh sách trang/file, cách thử, file chung đã sửa (nếu có). Chỉ tôi cách mở PR trên GitHub (chọn base là develop).
+6. Nhắc tôi chụp màn hình minh chứng: trang chủ, tìm sân, chọn giờ, đặt thành công, lỗi trùng lịch, và các màn trên khổ điện thoại.
+
+Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
+```
+
+## Bước 11. Thông báo đặt sân mới bằng n8n (Ngày 10)
+
+_Dán vào Antigravity_
+
+```
+Làm trên nhánh feature/n8n-notify tạo từ develop mới nhất (sau khi feature/booking đã gộp), theo docs/prompts/quy-tac-chung.md.
+1. Thêm src/lib/notify.ts: hàm notifyNewBooking(booking) gửi POST JSON tới biến môi trường N8N_WEBHOOK_URL (mã đặt, tên + SĐT khách, tên sân, ngày, giờ bắt đầu–kết thúc giờ Việt Nam, tổng tiền dạng 240.000đ, ghi chú). Không có biến thì bỏ qua. Gọi sau khi tạo Booking bằng after() của Next.js (đọc node_modules/next/dist/docs); lỗi thì console.error, không làm hỏng việc đặt sân.
+2. Thêm N8N_WEBHOOK_URL vào .env.example và docker-compose.yml (service app).
+3. Chỉ tôi dựng workflow n8n: Webhook (POST) → Telegram (bot từ @BotFather, lấy chat id) và/hoặc Gmail. Viết sẵn nội dung tin nhắn tiếng Việt bằng biểu thức n8n.
+4. Xuất workflow ra docs/n8n/thong-bao-dat-san.json (không chứa token), thêm hướng dẫn vào README.md.
+5. Commit, push, viết sẵn mô tả PR vào develop. Nhắc tôi chụp workflow, lần chạy thành công và tin nhắn nhận được.
+```
+
+## Bước 12. Cập nhật khi develop có code mới (dùng lại nhiều lần)
+
+_Dán vào Antigravity_
+
+```
+Tiếp tục trên nhánh feature/booking, theo docs/prompts/quy-tac-chung.md.
+
+Nhóm vừa gộp code mới vào develop. Cập nhật nhánh của tôi mà không mất code:
+1. git status: còn thay đổi chưa commit thì commit trước hoặc hỏi tôi.
+2. git fetch origin rồi git merge origin/develop. Có xung đột thì liệt kê từng file, giải thích hai bên khác nhau thế nào, đề xuất cách giữ và chờ tôi đồng ý.
+3. Nếu prisma/migrations hoặc package.json thay đổi: npm install rồi npm run db:migrate (không tự tạo migration mới).
+4. lint, typecheck, build; npm run dev thử lại phần của tôi.
+5. git push để PR tự cập nhật.
+
+Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```

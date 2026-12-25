@@ -1,15 +1,16 @@
-# Prompt cho từng thành viên
+# Prompt theo từng bước cho từng thành viên
 
-Mỗi người mở file của mình, copy từng khối code dán vào Antigravity (code) hoặc Figma AI (thiết kế).
-Tất cả prompt đều bắt AI theo [docs/design-system.md](../design-system.md), nên giao diện cả nhóm cùng màu, cùng font, cùng kiểu nút/bảng/badge.
+Mỗi người mở file của mình và làm lần lượt **Bước 1, 2, 3...** Mỗi khối code là một lần dán vào AI (Figma AI hoặc Antigravity). Làm xong, tự thử trên trình duyệt, thấy ổn mới dán bước tiếp.
 
-| Thành viên | File | Nhánh chính |
+| Thành viên | File | Nhánh |
 | --- | --- | --- |
-| Q.Phước | [q-phuoc.md](q-phuoc.md) | `feature/court-management` |
-| K.Nam | [k-nam.md](k-nam.md) | `feature/booking` |
-| N.Trường | [n-truong.md](n-truong.md) | `feature/payment` |
-| Tr.Huyền | [tr-huyen.md](tr-huyen.md) | `feature/admin-dashboard` |
+| Q.Phước | [q-phuoc.md](q-phuoc.md) | `feature/court-management`, `feature/docker-hub` |
+| K.Nam | [k-nam.md](k-nam.md) | `feature/booking`, `feature/n8n-notify` |
+| N.Trường | [n-truong.md](n-truong.md) | `feature/payment`, `feature/ci`, `feature/cd` |
+| Tr.Huyền | [tr-huyen.md](tr-huyen.md) | `feature/admin-dashboard`, `feature/admin-pages`, `feature/vercel` |
 
-Chia file để không đụng nhau: mỗi người chỉ sửa thư mục của mình (ghi trong prompt). Chỉ N.Trường được sửa `prisma/schema.prisma`. Khung admin (`src/app/admin/layout.tsx`) do Tr.Huyền làm, nên Huyền đẩy PR khung admin sớm.
-
-Trước khi cả nhóm bắt đầu: gộp nhánh đăng nhập vào `main`, rồi tạo nhánh `develop` từ `main`.
+- Luật chung cho AI nằm ở [quy-tac-chung.md](quy-tac-chung.md). Bước nào cũng bảo AI đọc lại file này, nên mở chat mới vẫn đúng luật.
+- Màu, font, component, và cách làm bản mobile nằm ở [docs/design-system.md](../design-system.md).
+- Bản mobile: màn của ai thì người đó tự thiết kế (bước Figma đầu tiên) và tự code responsive. Header khách và khung admin trên mobile do Tr.Huyền làm.
+- Mỗi người chỉ sửa file của mình. Chỉ N.Trường được sửa `prisma/schema.prisma`.
+- Mọi PR mở vào `develop`. Khi nhóm báo có PR vừa gộp, dùng bước cuối "Cập nhật khi develop có code mới".
