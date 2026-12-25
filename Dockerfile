@@ -18,6 +18,11 @@ CMD ["sh", "-c", "npx prisma generate && npx prisma migrate deploy && npm run de
 # ---- Build bản production ----
 FROM deps AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
+# Biến giả lúc build (các trang đọc CSDL đều nằm trong <Suspense>); khi chạy thật phải truyền lại qua `docker run -e`
+ARG DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
+ARG SESSION_SECRET=ci-secret-key-for-github-actions-0123456789abcdef
+ENV DATABASE_URL=$DATABASE_URL
+ENV SESSION_SECRET=$SESSION_SECRET
 COPY . .
 RUN npx prisma generate && npm run build
 
