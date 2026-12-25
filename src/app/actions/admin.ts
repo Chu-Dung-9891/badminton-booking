@@ -61,7 +61,7 @@ export async function markBookingPaid(bookingId: string): Promise<AdminActionRes
 
   await prisma.booking.update({
     where: { id: bookingId },
-    data: { paymentStatus: "PAID" },
+    data: { paymentStatus: "PAID", paidAt: new Date() },
   });
 
   revalidateAdminBookingPaths();
