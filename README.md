@@ -129,7 +129,18 @@ docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." -e SESSION_SECRET="..
 1. ✅ Lập kế hoạch trên Trello
 2. ✅ Thiết kế giao diện trên Figma
 3. ✅ Dựng nền dự án: GitHub + Docker (repo này)
-4. ⏳ Viết tính năng với Antigravity (Next.js + PostgreSQL)
-5. ⏳ CI/CD với GitHub Actions
-6. ⏳ Triển khai lên Vercel
-7. ⏳ Tự động hoá (thông báo, nhắc lịch) với n8n
+4. 🚧 Viết tính năng với Antigravity (Next.js + PostgreSQL), mỗi người một nhánh từ `develop`
+   - ✅ Đăng ký, đăng nhập, phân quyền chủ sân
+   - ✅ Design system dùng chung, có quy tắc bản mobile ([docs/design-system.md](docs/design-system.md)), và prompt theo từng bước cho từng thành viên ([docs/prompts/](docs/prompts/README.md))
+   - ✅ Quy trình Git: nhánh `develop`, mỗi tính năng một nhánh `feature/*`, gộp qua Pull Request vào `develop`
+   - 🔍 Thanh toán giả lập và lịch sử đặt sân (N.Trường, `feature/payment`, PR #3): đã có code, cần chuyển PR sang `develop` và thêm bản mobile
+   - ⏳ Khung admin và header khách (Tr.Huyền, `feature/admin-dashboard`), rồi Tổng quan, Lịch đặt sân, Người dùng (`feature/admin-pages`)
+   - ⏳ Quản lý sân và bảng giá (Q.Phước, `feature/court-management`)
+   - ⏳ Tìm sân, chọn giờ, đặt sân, chống trùng lịch (K.Nam, `feature/booking`)
+   - ⏳ Bản mobile (responsive): màn của ai người đó làm
+5. 🔍 CI với GitHub Actions (N.Trường, `feature/ci`, PR #4) và CD Docker/Vercel (`feature/cd`, PR #5): đã có code, cần chuyển PR sang `develop`
+   - ⏳ Đóng gói và đẩy image lên Docker Hub (Q.Phước, `feature/docker-hub`)
+6. ⏳ Triển khai lên Vercel và sơ đồ kiến trúc (Tr.Huyền, `feature/vercel`)
+7. ⏳ Tự động hoá thông báo đặt sân mới với n8n (K.Nam, `feature/n8n-notify`)
+
+Ký hiệu: ✅ xong · 🔍 có Pull Request, chờ xem và gộp · 🚧 đang làm · ⏳ chưa bắt đầu
