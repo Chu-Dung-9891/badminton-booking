@@ -20,8 +20,8 @@ async function AdminWelcome() {
   const admin = await requireAdmin();
   return (
     <div>
-      <h1 className="text-2xl font-bold">Khu vực quản lý</h1>
-      <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+      <h1 className="text-2xl font-bold text-slate-900">Khu vực quản lý</h1>
+      <p className="mt-2 text-slate-500">
         Xin chào {admin.name}. Chỉ tài khoản chủ sân (ADMIN) mới vào được trang này.
       </p>
     </div>
