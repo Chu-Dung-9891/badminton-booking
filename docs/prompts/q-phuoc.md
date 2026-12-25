@@ -2,17 +2,23 @@
 Phần việc: quản lý sân cho chủ sân (thêm/sửa/xóa sân, bảng giá theo khung giờ), bản mobile của 2 màn đó, và đẩy Docker image lên Docker Hub (Ngày 9). Nhánh: `feature/court-management`.
 Cách dùng: làm lần lượt từ trên xuống. Mỗi khối là **một lần dán** vào AI. Đợi AI làm xong, tự kiểm tra trên trình duyệt, thấy ổn mới dán khối tiếp theo. Mở chat mới cũng được, vì bước nào cũng bảo AI đọc lại `docs/prompts/quy-tac-chung.md`.
 
-## Bước 1. Thiết kế bản mobile (Figma)
+## Bước 1. Figma mobile: Quản lý sân
 
-_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm, chọn khung desktop đã có của màn đó trước khi chạy để AI giữ đúng màu và component. Mỗi màn chạy một lần._
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
 
 ```
-Từ màn desktop "Quản lý sân" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; bảng sân đổi thành danh sách thẻ (tên sân + badge Hoạt động/Bảo trì, dòng Giá thường, Giá giờ vàng, Lượt đặt/tháng, hai nút Sửa và Xóa ở cuối thẻ); thanh trên có logo CL và nút menu 3 gạch; tiêu đề "Quản lý sân" và nút "+ Thêm sân" rộng hết; ô tìm kiếm; chip lọc Tất cả / Đang hoạt động / Bảo trì cuộn ngang.
-
-Từ màn desktop "Form thêm/sửa sân" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; các ô xếp một cột; mỗi khung giá là một thẻ nhỏ (Từ giờ, Đến giờ cùng một hàng; Áp dụng; Giá/giờ; nút xóa dòng); nút "+ Thêm khung giờ"; nút Lưu rộng hết dính đáy màn hình, nút Hủy phía trên. Vẽ thêm hộp xác nhận xóa sân dạng tấm trượt từ đáy.
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Quản lý sân" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: bảng sân đổi thành danh sách thẻ (tên sân + badge Hoạt động/Bảo trì, dòng Giá thường, Giá giờ vàng, Lượt đặt/tháng, hai nút Sửa và Xóa ở cuối thẻ); thanh trên có logo CL và nút menu 3 gạch; tiêu đề "Quản lý sân" và nút "+ Thêm sân" rộng hết; ô tìm kiếm; chip lọc Tất cả / Đang hoạt động / Bảo trì cuộn ngang.
 ```
 
-## Bước 2. Chuẩn bị máy và tạo nhánh
+## Bước 2. Figma mobile: Form thêm/sửa sân
+
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
+
+```
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Form thêm/sửa sân" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: các ô xếp một cột; mỗi khung giá là một thẻ nhỏ (Từ giờ, Đến giờ cùng một hàng; Áp dụng; Giá/giờ; nút xóa dòng); nút "+ Thêm khung giờ"; nút Lưu rộng hết dính đáy màn hình, nút Hủy phía trên. Vẽ thêm hộp xác nhận xóa sân dạng tấm trượt từ đáy.
+```
+
+## Bước 3. Chuẩn bị máy và tạo nhánh
 
 _Dán vào Antigravity_
 
@@ -30,7 +36,7 @@ Giúp tôi chuẩn bị máy để làm repo https://github.com/Chu-Dung-9891/ba
 Chưa viết code chức năng ở bước này.
 ```
 
-## Bước 3. Đọc luật và lập kế hoạch
+## Bước 4. Đọc luật và lập kế hoạch
 
 _Dán vào Antigravity_
 
@@ -42,7 +48,7 @@ Phần của tôi: quản lý sân cho chủ sân (ADMIN): danh sách sân, thê
 Chưa viết code. Trả lời tôi: (a) tóm tắt luật cần theo trong 5 gạch đầu dòng, (b) danh sách file sẽ tạo/sửa, (c) kế hoạch theo đúng các bước tôi sẽ giao tiếp theo. Có chỗ nào trong repo khác với mô tả ở trên thì báo tôi.
 ```
 
-## Bước 4. Trang danh sách sân
+## Bước 5. Trang danh sách sân
 
 _Dán vào Antigravity_
 
@@ -58,7 +64,7 @@ Làm trang /admin/san (gọi requireAdmin trong Suspense):
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 5. Form thêm sân
+## Bước 6. Form thêm sân
 
 _Dán vào Antigravity_
 
@@ -73,7 +79,7 @@ Làm /admin/san/them và Server Action createCourt trong src/app/actions/court.t
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 6. Form sửa sân
+## Bước 7. Form sửa sân
 
 _Dán vào Antigravity_
 
@@ -85,7 +91,7 @@ Làm /admin/san/[id]/sua dùng lại form ở bước trước, điền sẵn d�
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 7. Bảo trì và xóa sân
+## Bước 8. Bảo trì và xóa sân
 
 _Dán vào Antigravity_
 
@@ -100,7 +106,7 @@ Thêm Server Action toggleCourtActive và deleteCourt (đều requireAdmin):
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 8. Kiểm tra, push và mở PR
+## Bước 9. Kiểm tra, push và mở PR
 
 _Dán vào Antigravity_
 
@@ -118,7 +124,7 @@ Kết thúc phần việc:
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 9. Docker Hub (Ngày 9)
+## Bước 10. Docker Hub (Ngày 9)
 
 _Dán vào Antigravity_
 
@@ -131,7 +137,7 @@ Làm trên nhánh feature/docker-hub tạo từ develop mới nhất (git fetch 
 5. Commit, push, viết sẵn mô tả PR vào develop. Nhắc tôi chụp màn hình trang Docker Hub có 2 tag.
 ```
 
-## Bước 10. Cập nhật khi develop có code mới (dùng lại nhiều lần)
+## Bước 11. Cập nhật khi develop có code mới (dùng lại nhiều lần)
 
 _Dán vào Antigravity_
 

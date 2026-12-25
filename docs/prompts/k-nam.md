@@ -2,27 +2,31 @@
 Phần việc: trang chủ, tìm sân, chi tiết sân và chọn giờ, đặt sân có chống trùng lịch, bản mobile các màn đó, ERD (Ngày 1) và thông báo đặt sân qua n8n (Ngày 10). Nhánh: `feature/booking`.
 Cách dùng: làm lần lượt từ trên xuống. Mỗi khối là **một lần dán** vào AI. Đợi AI làm xong, tự kiểm tra trên trình duyệt, thấy ổn mới dán khối tiếp theo. Mở chat mới cũng được, vì bước nào cũng bảo AI đọc lại `docs/prompts/quy-tac-chung.md`.
 
-## Bước 1. Thiết kế bản mobile (Figma)
+## Bước 1. Figma mobile: Trang chủ
 
-_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm, chọn khung desktop đã có của màn đó trước khi chạy để AI giữ đúng màu và component. Mỗi màn chạy một lần._
-
-```
-Từ màn desktop "Trang chủ" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; header cao 56 có logo CL và nút menu 3 gạch; banner tiêu đề 28/36, ô chọn ngày và nút "Tìm sân trống" rộng hết; thẻ sân 1 cột; dải 3 bước xếp dọc.
-
-Từ màn desktop "Tìm sân" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; bộ lọc gọn trong một thẻ (ngày, khung giờ từ–đến, nút Lọc); danh sách thẻ sân 1 cột.
-
-Từ màn desktop "Chi tiết sân và chọn giờ" đã có, thiết kế bản mobile khung 390×844 (iPhone). Giữ nguyên hệ thống thiết kế Cầu Lông Pro: font Be Vietnam Pro, màu chính #16A34A, nền #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32; thông tin sân ở trên; thanh 7 ngày cuộn ngang; lưới khung giờ 3 cột; thẻ "Tóm tắt đặt sân" thu gọn dính đáy màn hình (giờ đã chọn, tổng tiền, nút "Xác nhận đặt sân" rộng hết).
-```
-
-## Bước 2. Vẽ ERD (Ngày 1, nếu chưa làm)
-
-_Dán vào Antigravity_
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
 
 ```
-Đọc prisma/schema.prisma của repo badminton-booking. Viết ERD bằng Mermaid (erDiagram) cho User, Court, PriceRule, Booking: đủ cột, kiểu, khóa chính/khóa ngoại, quan hệ 1-n (User–Booking, Court–Booking, Court–PriceRule) và các enum. Kèm giải thích ngắn tiếng Việt từng bảng và từng quan hệ cho báo cáo. Lưu vào docs/erd.md (commit cùng nhánh feature/booking ở bước sau).
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Trang chủ" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: header cao 56 có logo CL và nút menu 3 gạch; banner tiêu đề 28/36, ô chọn ngày và nút "Tìm sân trống" rộng hết; thẻ sân 1 cột; dải 3 bước xếp dọc.
 ```
 
-## Bước 3. Chuẩn bị máy và tạo nhánh
+## Bước 2. Figma mobile: Tìm sân
+
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
+
+```
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Tìm sân" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: bộ lọc gọn trong một thẻ (ngày, khung giờ từ–đến, nút Lọc); danh sách thẻ sân 1 cột.
+```
+
+## Bước 3. Figma mobile: Chi tiết sân và chọn giờ
+
+_Dán vào Figma AI. Dán vào Figma AI (Make/First Draft) trong file Figma của nhóm. Nếu màn này đã có bản desktop thì chọn khung desktop đó trước khi chạy để AI giữ đúng màu và component. Nếu chưa có bản desktop thì chạy prompt design system chung của nhóm (thay dòng MÀN CẦN LÀM bằng tên màn) để làm bản desktop trước._
+
+```
+Thiết kế bản mobile khung 390×844 (iPhone) cho màn "Chi tiết sân và chọn giờ" của webapp đặt sân cầu lông Cầu Lông Pro, tiếng Việt. Dựa theo màn desktop cùng tên trong file nếu đã có (giữ nội dung và component). Hệ thống thiết kế: font Be Vietnam Pro, màu chính #16A34A, chữ link/giá #15803D, nền trang #F8FAFC, thẻ trắng bo 16 viền #E2E8F0, chữ đậm #0F172A, chữ phụ #64748B, nút/ô nhập cao 44 bo 10, badge bo tròn. Quy tắc mobile: lề 16, thẻ padding 16, Display 28/36, H1 24/32. Dữ liệu mẫu: 4 sân (Sân 1 đến Sân 4), 05:00–17:00 giá 80.000đ/giờ, giờ vàng 17:00–22:00 giá 120.000đ/giờ, tiền dạng 240.000đ. Bố cục: thông tin sân ở trên; thanh 7 ngày cuộn ngang; lưới khung giờ 3 cột; thẻ "Tóm tắt đặt sân" thu gọn dính đáy màn hình (giờ đã chọn, tổng tiền, nút "Xác nhận đặt sân" rộng hết).
+```
+
+## Bước 4. Chuẩn bị máy và tạo nhánh
 
 _Dán vào Antigravity_
 
@@ -40,7 +44,15 @@ Giúp tôi chuẩn bị máy để làm repo https://github.com/Chu-Dung-9891/ba
 Chưa viết code chức năng ở bước này.
 ```
 
-## Bước 4. Đọc luật và lập kế hoạch
+## Bước 5. Vẽ ERD (Ngày 1, nếu chưa làm)
+
+_Dán vào Antigravity_
+
+```
+Tiếp tục trên nhánh feature/booking (đã tạo ở bước trước), theo docs/prompts/quy-tac-chung.md. Đọc prisma/schema.prisma. Viết ERD bằng Mermaid (erDiagram) cho User, Court, PriceRule, Booking: đủ cột, kiểu, khóa chính/khóa ngoại, quan hệ 1-n (User–Booking, Court–Booking, Court–PriceRule) và các enum. Kèm giải thích ngắn tiếng Việt từng bảng và từng quan hệ cho báo cáo. Lưu vào docs/erd.md, commit trên nhánh feature/booking.
+```
+
+## Bước 6. Đọc luật và lập kế hoạch
 
 _Dán vào Antigravity_
 
@@ -52,7 +64,7 @@ Phần của tôi: khách tìm sân trống, xem chi tiết sân, chọn giờ, 
 Chưa viết code. Trả lời tôi: (a) tóm tắt luật cần theo trong 5 gạch đầu dòng, (b) danh sách file sẽ tạo/sửa, (c) kế hoạch theo đúng các bước tôi sẽ giao tiếp theo. Có chỗ nào trong repo khác với mô tả ở trên thì báo tôi.
 ```
 
-## Bước 5. Hàm tính giá và kiểm tra trùng giờ
+## Bước 7. Hàm tính giá và kiểm tra trùng giờ
 
 _Dán vào Antigravity_
 
@@ -67,7 +79,7 @@ Làm src/lib/booking.ts (hàm thuần, không gọi CSDL). Nếu develop đã c�
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 6. Trang chủ
+## Bước 8. Trang chủ
 
 _Dán vào Antigravity_
 
@@ -79,7 +91,7 @@ Làm lại src/app/page.tsx theo design system: banner tiêu đề "Đặt sân 
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 7. Trang tìm sân
+## Bước 9. Trang tìm sân
 
 _Dán vào Antigravity_
 
@@ -91,7 +103,7 @@ Làm /san: lọc theo ngày (mặc định hôm nay) và khung giờ từ–đ�
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 8. Trang chi tiết sân và chọn giờ
+## Bước 10. Trang chi tiết sân và chọn giờ
 
 _Dán vào Antigravity_
 
@@ -107,7 +119,7 @@ Làm /san/[id]?ngay=YYYY-MM-DD:
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 9. Đặt sân và chống trùng lịch
+## Bước 11. Đặt sân và chống trùng lịch
 
 _Dán vào Antigravity_
 
@@ -125,7 +137,7 @@ Làm Server Action createBooking trong src/app/actions/booking.ts và nối vào
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 10. Kiểm tra, push và mở PR
+## Bước 12. Kiểm tra, push và mở PR
 
 _Dán vào Antigravity_
 
@@ -143,7 +155,7 @@ Kết thúc phần việc:
 Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi chờ tôi.
 ```
 
-## Bước 11. Thông báo đặt sân mới bằng n8n (Ngày 10)
+## Bước 13. Thông báo đặt sân mới bằng n8n (Ngày 10)
 
 _Dán vào Antigravity_
 
@@ -156,7 +168,7 @@ Làm trên nhánh feature/n8n-notify tạo từ develop mới nhất (sau khi fe
 5. Commit, push, viết sẵn mô tả PR vào develop. Nhắc tôi chụp workflow, lần chạy thành công và tin nhắn nhận được.
 ```
 
-## Bước 12. Cập nhật khi develop có code mới (dùng lại nhiều lần)
+## Bước 14. Cập nhật khi develop có code mới (dùng lại nhiều lần)
 
 _Dán vào Antigravity_
 
