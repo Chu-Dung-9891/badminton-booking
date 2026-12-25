@@ -75,6 +75,20 @@ Badge trạng thái (`rounded-full px-2.5 py-1 text-xs font-semibold`), dùng đ
 - **Trang khách**: header trắng cao 72px (`h-[72px] border-b border-slate-200 bg-white`), logo trái, menu giữa (Trang chủ `/`, Tìm sân `/san`, Lịch sử đặt `/lich-su`), mục đang mở chữ `text-green-700 font-semibold`; avatar + tên bên phải. Header nằm ở `src/components/site-header.tsx`, ai cần sửa menu thì chỉ thêm link, không đổi kiểu.
 - **Trang admin**: sidebar trái rộng 256px (`w-64 bg-slate-900`), menu: Tổng quan `/admin`, Lịch đặt sân `/admin/lich-dat`, Quản lý sân `/admin/san`, Người dùng `/admin/nguoi-dung`. Thanh trên cùng trắng có viền dưới. Dưới đó là H1 + mô tả, nút hành động ở góc phải. Layout này nằm ở `src/app/admin/layout.tsx` (Tr.Huyền làm), các trang admin khác chỉ làm phần nội dung bên trong.
 
+## Mobile (màn hình nhỏ hơn 1024px)
+
+Thiết kế theo kiểu mobile-first của Tailwind: class không tiền tố là cho điện thoại, thêm `lg:` cho desktop. Khung thử: 390px (iPhone) và 1440px.
+
+- Lề trang khách `px-4`, khoảng cách giữa khối `gap-4`; thẻ `p-4` (desktop `lg:p-6`).
+- Chữ: Display xuống `text-[28px] leading-9`, H1 xuống `text-2xl`; còn lại giữ nguyên.
+- Header khách cao 56px (`h-14 lg:h-[72px]`): logo trái, nút menu (icon 3 gạch) phải, bấm mở danh sách link xổ xuống toàn chiều ngang. Do Tr.Huyền làm trong `site-header.tsx`.
+- Admin: sidebar ẩn, thay bằng thanh trên có nút menu mở sidebar dạng ngăn kéo trượt từ trái (nền `bg-slate-900`, có lớp phủ `bg-slate-900/40`). Ô tìm kiếm thanh trên ẩn trên mobile. Do Tr.Huyền làm trong `src/app/admin/layout.tsx`.
+- Bảng: trên mobile đổi thành danh sách thẻ (`lg:hidden` cho thẻ, `hidden lg:block` cho bảng), mỗi thẻ có dòng tiêu đề + badge trạng thái, các dòng "Nhãn: giá trị", nút thao tác ở cuối thẻ.
+- Lưới thẻ sân: 1 cột trên điện thoại, `sm:grid-cols-2`, `lg:grid-cols-4`.
+- Bố cục 2–3 cột (chi tiết sân, thanh toán, form): xếp dọc trên mobile; thẻ "Tóm tắt" và nút chính dính đáy màn hình (`sticky bottom-0`) để bấm bằng ngón cái.
+- Nút và ô nhập vẫn cao 44px; nút chính trong form rộng hết (`w-full lg:w-auto`). Chip lọc cuộn ngang (`overflow-x-auto`), không xuống dòng.
+- Hộp thoại xác nhận: trên mobile hiện dạng tấm trượt từ đáy (bottom sheet), bo trên `rounded-t-2xl`.
+
 ## Định dạng
 
 - Tiền: `320.000đ`, dùng `new Intl.NumberFormat("vi-VN").format(n) + "đ"`.
