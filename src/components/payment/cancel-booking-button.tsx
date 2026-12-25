@@ -10,6 +10,7 @@ type CancelBookingButtonProps = {
   timeLabel: string;
   paid: boolean;
   canCancel: boolean;
+  className?: string;
 };
 
 const SECONDARY_BUTTON =
@@ -17,7 +18,7 @@ const SECONDARY_BUTTON =
 const DANGER_BUTTON =
   "inline-flex h-11 items-center justify-center rounded-[10px] bg-red-50 px-5 text-sm font-medium text-red-600 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 disabled:opacity-50";
 const SMALL_DANGER_BUTTON =
-  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-[10px] bg-red-50 px-4 text-sm font-medium text-red-600 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-600/30";
+  "inline-flex h-11 items-center justify-center whitespace-nowrap rounded-[10px] bg-red-50 px-4 text-sm font-medium text-red-600 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 lg:h-10";
 
 export function CancelBookingButton({
   bookingId,
@@ -25,6 +26,7 @@ export function CancelBookingButton({
   timeLabel,
   paid,
   canCancel,
+  className = "",
 }: CancelBookingButtonProps) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(cancelBooking, undefined);
@@ -40,18 +42,18 @@ export function CancelBookingButton({
   return (
     <>
       {canCancel && (
-        <button type="button" onClick={() => setOpen(true)} className={SMALL_DANGER_BUTTON}>
+        <button type="button" onClick={() => setOpen(true)} className={`${SMALL_DANGER_BUTTON} ${className}`}>
           Hủy đặt
         </button>
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 lg:items-center lg:p-4">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="cancel-booking-title"
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.07)]"
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-4 pb-6 shadow-[0_4px_16px_rgba(0,0,0,0.07)] lg:rounded-2xl lg:p-6"
           >
             {state?.ok ? (
               <div role="status" className="text-center">
@@ -95,7 +97,7 @@ export function CancelBookingButton({
                   </p>
                 )}
 
-                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <div className="flex flex-col-reverse gap-2 lg:flex-row lg:justify-end">
                   <button type="button" onClick={closeModal} disabled={pending} className={SECONDARY_BUTTON}>
                     Giữ lại
                   </button>

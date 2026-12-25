@@ -27,7 +27,10 @@ const PRIMARY_BUTTON =
   "inline-flex h-11 items-center justify-center rounded-[10px] bg-green-600 px-5 text-sm font-medium text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-600/30 disabled:cursor-not-allowed disabled:opacity-50";
 const SECONDARY_BUTTON =
   "inline-flex h-11 items-center justify-center rounded-[10px] border border-slate-300 bg-white px-5 text-sm font-medium text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600/30 disabled:cursor-not-allowed disabled:opacity-50";
-const CARD = "rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.07)]";
+const CARD =
+  "rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_4px_16px_rgba(0,0,0,0.07)] lg:p-6";
+const STICKY_ACTIONS =
+  "sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-col gap-2 border-t border-slate-200 bg-white p-4 pb-[calc(env(safe-area-inset-bottom)_+_1rem)] lg:static lg:mx-0 lg:mb-0 lg:border-0 lg:bg-transparent lg:p-0 lg:pb-0";
 
 function CheckCircleIcon({ className }: { className?: string }) {
   return (
@@ -193,11 +196,27 @@ type QrPaymentFormProps = {
 function QrPaymentForm({ bookingId, totalPrice, qrStartedAt, expired, onResetQr }: QrPaymentFormProps) {
   const router = useRouter();
   const [state, action, pending] = useActionState(simulateBankTransfer, undefined);
+  const [copied, setCopied] = useState(false);
   const content = buildTransferContent(bookingId);
 
   useEffect(() => {
     if (state?.ok) router.refresh();
   }, [state, router]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [copied]);
+
+  async function copyTransferContent() {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   if (state?.ok) {
     return (
@@ -209,29 +228,41 @@ function QrPaymentForm({ bookingId, totalPrice, qrStartedAt, expired, onResetQr 
     );
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-        <div className="mx-auto w-full max-w-[220px] rounded-2xl border border-slate-200 bg-white p-3">
-          <QrPlaceholder value={content} className="h-auto w-full" />
-        </div>
-        <p className="mt-3 text-center text-xs leading-[18px] text-slate-500">
-          Mã QR giả lập — không phát sinh giao dịch thật
-        </p>
-
-        <dl className="mt-4 flex flex-col gap-2 border-t border-slate-200 pt-4 text-sm">
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-slate-500">Số tiền</dt>
-            <dd className="font-semibold text-green-700">{formatVnd(totalPrice)}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-slate-500">Nội dung chuyển khoản</dt>
-            <dd className="font-semibold tracking-wide text-slate-900">{content}</dd>
-          </div>
-        </dl>
+  const qrCard = (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div className="mx-auto w-full max-w-[264px] rounded-2xl border border-slate-200 bg-white p-3 lg:max-w-[220px]">
+        <QrPlaceholder value={content} className="h-auto w-full" />
       </div>
+      <p className="mt-3 text-center text-xs leading-[18px] text-slate-500">
+        Mã QR giả lập — không phát sinh giao dịch thật
+      </p>
 
-      {expired ? (
+      <dl className="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-4 text-sm">
+        <div className="flex items-center justify-between gap-3">
+          <dt className="text-slate-500">Số tiền</dt>
+          <dd className="font-semibold text-green-700">{formatVnd(totalPrice)}</dd>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <dt className="text-slate-500">Nội dung chuyển khoản</dt>
+          <dd className="flex items-center justify-between gap-2 sm:justify-end">
+            <span className="min-w-0 break-all font-semibold tracking-wide text-slate-900">{content}</span>
+            <button
+              type="button"
+              onClick={copyTransferContent}
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600/30"
+            >
+              {copied ? "Đã sao chép" : "Sao chép"}
+            </button>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+
+  if (expired) {
+    return (
+      <div className="flex flex-col gap-4">
+        {qrCard}
         <div role="alert" className="flex flex-col gap-3 rounded-[10px] border border-amber-500/30 bg-amber-50 px-4 py-3">
           <p className="flex items-start gap-2 text-sm text-amber-700">
             <AlertIcon className="mt-0.5 size-5 shrink-0" />
@@ -241,30 +272,34 @@ function QrPaymentForm({ bookingId, totalPrice, qrStartedAt, expired, onResetQr 
             Tạo mã QR mới
           </button>
         </div>
-      ) : (
-        <form action={action} className="flex flex-col gap-3">
-          <input type="hidden" name="bookingId" value={bookingId} />
-          <input type="hidden" name="qrStartedAt" value={qrStartedAt} />
-          {state && !state.ok && (
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <form action={action} className="flex flex-col gap-3">
+        <input type="hidden" name="bookingId" value={bookingId} />
+        <input type="hidden" name="qrStartedAt" value={qrStartedAt} />
+        {qrCard}
+        <div className={STICKY_ACTIONS}>
+          {state && !state.ok && <FailureAlert message={state.message} />}
+          {state && !state.ok ? (
             <>
-              <FailureAlert message={state.message} />
-              <div className="flex flex-col gap-2">
-                <button type="submit" disabled={pending} className={`${PRIMARY_BUTTON} w-full`}>
-                  {pending ? "Đang xử lý…" : "Thử lại"}
-                </button>
-                <Link href="/lich-su" className={`${SECONDARY_BUTTON} w-full`}>
-                  Xem lịch sử đặt
-                </Link>
-              </div>
+              <button type="submit" disabled={pending} className={`${PRIMARY_BUTTON} w-full`}>
+                {pending ? "Đang xử lý…" : "Thử lại"}
+              </button>
+              <Link href="/lich-su" className={`${SECONDARY_BUTTON} w-full`}>
+                Xem lịch sử đặt
+              </Link>
             </>
-          )}
-          {!state && (
+          ) : (
             <button type="submit" disabled={pending} className={`${PRIMARY_BUTTON} w-full`}>
               {pending ? "Đang xác nhận thanh toán…" : "Tôi đã thanh toán"}
             </button>
           )}
-        </form>
-      )}
+        </div>
+      </form>
 
       {!state && pending && (
         <p className="text-center text-xs leading-[18px] text-slate-500">

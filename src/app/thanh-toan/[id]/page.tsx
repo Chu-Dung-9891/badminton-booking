@@ -22,7 +22,8 @@ type PaymentPageProps = {
   params: Promise<{ id: string }>;
 };
 
-const CARD = "rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.07)]";
+const CARD =
+  "rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_4px_16px_rgba(0,0,0,0.07)] lg:p-6";
 const PRIMARY_BUTTON =
   "inline-flex h-11 items-center justify-center rounded-[10px] bg-green-600 px-5 text-sm font-medium text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-600/30";
 const SECONDARY_BUTTON =
@@ -49,7 +50,7 @@ function InfoIcon({ className }: { className?: string }) {
 
 export default function PaymentPage({ params }: PaymentPageProps) {
   return (
-    <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-8 lg:px-20">
+    <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-20 lg:py-8">
       <Suspense fallback={<PaymentSkeleton />}>
         <PaymentContent params={params} />
       </Suspense>
@@ -59,13 +60,13 @@ export default function PaymentPage({ params }: PaymentPageProps) {
 
 function PaymentSkeleton() {
   return (
-    <div role="status" aria-live="polite" className="flex flex-col gap-6">
+    <div role="status" aria-live="polite" className="flex flex-col gap-4 lg:gap-6">
       <span className="sr-only">Đang tải thông tin đặt sân…</span>
       <div className="flex flex-col gap-2">
         <div className="h-9 w-48 animate-pulse rounded-[10px] bg-slate-200" />
         <div className="h-[22px] w-72 max-w-full animate-pulse rounded-[10px] bg-slate-200" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
         <div className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white" />
         <div className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white" />
       </div>
@@ -124,10 +125,10 @@ async function PaymentContent({ params }: PaymentPageProps) {
   const awaiting = isAwaitingPayment(summary);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Đặt sân cầu lông</p>
-        <h1 className="mt-1 text-[28px] font-bold leading-9 text-slate-900">Thanh toán</h1>
+        <h1 className="mt-1 text-2xl font-bold leading-8 text-slate-900 lg:text-[28px] lg:leading-9">Thanh toán</h1>
         <p className="mt-1 text-sm leading-[22px] text-slate-700">
           {awaiting
             ? "Chọn cách thanh toán và hoàn tất để giữ khung giờ đã đặt."
@@ -135,7 +136,7 @@ async function PaymentContent({ params }: PaymentPageProps) {
         </p>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
         <BookingSummaryCard booking={summary} />
 
         <div className="min-w-0">
@@ -268,7 +269,7 @@ function PaidNotice({ booking }: { booking: BookingSummary }) {
 
 function CancelledNotice({ booking }: { booking: BookingSummary }) {
   return (
-    <section aria-labelledby="cancelled-title" className="flex flex-col gap-4 rounded-2xl border border-red-600/20 bg-red-50 p-6">
+    <section aria-labelledby="cancelled-title" className="flex flex-col gap-4 rounded-2xl border border-red-600/20 bg-red-50 p-4 lg:p-6">
       <div className="flex items-start gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-red-600">
           <InfoIcon className="size-7" />
