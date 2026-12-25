@@ -127,6 +127,11 @@ docker build --target runner -t badminton-booking .
 docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." -e SESSION_SECRET="..." badminton-booking
 ```
 
+## Triển khai trực tuyến (Vercel)
+
+- **Link web (Production):** https://badminton-booking-rho.vercel.app
+- **Sơ đồ kiến trúc deploy:** xem [docs/kien-truc-deploy.md](docs/kien-truc-deploy.md)
+
 ## Lộ trình
 
 1. ✅ Lập kế hoạch trên Trello
