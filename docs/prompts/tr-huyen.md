@@ -3,6 +3,21 @@
 > Prompt dùng với Antigravity (hoặc công cụ AI khác). Mỗi khối code là một prompt, copy nguyên khối dán vào.
 > Màu, font, component lấy từ [docs/design-system.md](../design-system.md), nên giao diện của cả nhóm giống nhau.
 
+## 0. Chuẩn bị máy và tạo nhánh (làm 1 lần, trước mọi việc khác)
+
+```
+Giúp tôi chuẩn bị môi trường cho repo badminton-booking (https://github.com/Chu-Dung-9891/badminton-booking) để bắt đầu làm phần của tôi trên nhánh feature/admin-dashboard. Máy tôi có thể là Windows: dùng lệnh hợp với terminal tôi đang dùng (vd copy thay cho cp trong PowerShell). Chạy từng bước, báo kết quả từng bước, gặp lỗi thì dừng lại giải thích cho tôi trước khi sửa.
+
+1. Nếu chưa có repo trên máy thì git clone về. Nếu đã có thì kiểm tra git status: còn thay đổi chưa commit thì hỏi tôi trước, không tự xoá.
+2. Chuyển sang nhánh develop mới nhất: git fetch origin, git checkout develop, git pull. Nhánh main và develop đã có sẵn đăng ký/đăng nhập, phân quyền chủ sân, docs/design-system.md và docs/prompts/.
+3. Tạo nhánh của tôi từ develop: git checkout -b feature/admin-dashboard. Nếu nhánh này đã tồn tại thì checkout nó rồi git merge develop.
+4. Tạo file .env từ .env.example nếu chưa có (không commit .env).
+5. Kiểm tra Node.js >= 22 và Docker Desktop đang chạy. Bật CSDL: docker compose up -d db. Cài thư viện: npm install. Áp migration: npm run db:migrate. Nạp dữ liệu mẫu: npm run db:seed.
+6. Chạy npm run dev, cho tôi thử: mở http://localhost:3000/api/health phải thấy ok; đăng nhập http://localhost:3000/dang-nhap bằng tài khoản chủ sân 0900000000 / admin123 rồi vào http://localhost:3000/admin; đăng ký thử 1 tài khoản khách.
+7. Chạy npm run lint && npm run typecheck && npm run build, phải qua hết.
+8. Đọc AGENTS.md, README.md, docs/design-system.md và docs/prompts/ (file của tôi), tóm tắt lại cho tôi bằng 5–7 gạch đầu dòng: tôi phụ trách những file nào, không được đụng file nào. Chưa viết code chức năng ở bước này.
+```
+
 ## 1. Figma (Ngày 2–3)
 
 Dùng prompt design system chung của nhóm (anh Dũng gửi). Thay dòng **"Dữ liệu mẫu: ..."** bằng dòng đầu tiên dưới đây để khớp dữ liệu thật trong app, và thay dòng **"MÀN CẦN LÀM: ..."** bằng từng dòng còn lại (mỗi màn chạy một lần):
@@ -59,4 +74,16 @@ Repo badminton-booking (Next.js 16, Prisma 7 + PostgreSQL, next.config.ts có ou
 3. Lấy giá trị VERCEL_ORG_ID, VERCEL_PROJECT_ID (vercel link) và hướng dẫn tạo VERCEL_TOKEN để đưa N.Trường thêm vào GitHub Secrets; không ghi các giá trị này vào repo.
 4. Vẽ sơ đồ kiến trúc deploy bằng Mermaid trong docs/kien-truc-deploy.md: Lập trình viên → GitHub (develop/main, Pull Request) → GitHub Actions (lint, test, build) → Docker Hub (image v1.0/latest) và Vercel (web) → Neon PostgreSQL; người dùng → Vercel; app → n8n webhook → Telegram/Email chủ sân. Kèm đoạn giải thích tiếng Việt cho báo cáo.
 5. Thêm link web đã deploy vào README.md, mở PR vào develop. Nhắc tôi chụp màn hình trang Vercel deploy thành công và web chạy thật.
+```
+
+## Cập nhật khi develop có code mới (dùng mỗi khi nhóm báo có PR vừa gộp)
+
+```
+Nhóm vừa gộp code mới vào develop. Tôi đang làm trên nhánh feature/admin-dashboard của repo badminton-booking. Giúp tôi cập nhật mà không mất code của mình:
+
+1. git status: còn thay đổi chưa commit thì commit trước (message tiếng Việt) hoặc hỏi tôi.
+2. git fetch origin rồi git merge origin/develop vào nhánh feature/admin-dashboard. Có xung đột thì liệt kê từng file, giải thích hai bên khác nhau thế nào và đề xuất cách giữ, chờ tôi đồng ý rồi mới sửa. Không dùng git push --force, không rebase nhánh đã push.
+3. Nếu có thay đổi trong prisma/migrations hoặc package.json: chạy npm install rồi npm run db:migrate (không tự tạo migration mới, không sửa prisma/schema.prisma trừ khi tôi là N.Trường).
+4. Chạy npm run lint && npm run typecheck && npm run build, rồi npm run dev và thử lại phần của tôi còn chạy đúng.
+5. Push nhánh feature/admin-dashboard để PR (nếu đã mở) tự cập nhật.
 ```

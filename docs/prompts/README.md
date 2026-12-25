@@ -12,4 +12,10 @@ Tất cả prompt đều bắt AI theo [docs/design-system.md](../design-system.
 
 Chia file để không đụng nhau: mỗi người chỉ sửa thư mục của mình (ghi trong prompt). Chỉ N.Trường được sửa `prisma/schema.prisma`. Khung admin (`src/app/admin/layout.tsx`) do Tr.Huyền làm, nên Huyền đẩy PR khung admin sớm.
 
-Trước khi cả nhóm bắt đầu: gộp nhánh đăng nhập vào `main`, rồi tạo nhánh `develop` từ `main`.
+Nhánh `develop` đã có sẵn (tạo từ `main`, gồm đăng nhập/phân quyền và design system). Mọi người tạo nhánh của mình từ `develop` và mở Pull Request vào `develop`, không push thẳng vào `develop`/`main`.
+
+Thứ tự dùng prompt trong file của mỗi người:
+
+1. **Mục 0**: chuẩn bị máy và tạo nhánh (làm 1 lần).
+2. Các mục 1, 2, 3... theo ngày ghi trong tiêu đề.
+3. **Mục cuối**: cập nhật khi `develop` có code mới. Dùng mỗi khi nhóm báo có PR vừa gộp, đặc biệt khi N.Trường gộp migration hoặc Tr.Huyền gộp khung admin.
