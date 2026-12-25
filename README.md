@@ -1,5 +1,7 @@
 # 🏸 Webapp đặt sân cầu lông
 
+[![CI](https://github.com/Chu-Dung-9891/badminton-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/Chu-Dung-9891/badminton-booking/actions/workflows/ci.yml)
+
 Ứng dụng web cho phép khách xem lịch trống và đặt sân cầu lông trực tuyến. Thanh toán mặc định là **trả tại sân**.
 
 ## Công nghệ
@@ -57,6 +59,7 @@ npm run dev                  # http://localhost:3000
 | `npm run build` / `npm start` | Build và chạy bản production |
 | `npm run lint` | Kiểm tra code bằng ESLint |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm test` | Chạy test tự động bằng Vitest (`src/**/*.test.ts`) |
 | `npm run db:migrate` | Tạo migration mới khi sửa `prisma/schema.prisma` |
 | `npm run db:deploy` | Áp migration có sẵn (dùng khi triển khai) |
 | `npm run db:seed` | Nạp dữ liệu mẫu |
