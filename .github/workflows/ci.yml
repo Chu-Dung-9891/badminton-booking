@@ -45,3 +45,76 @@ jobs:
 
       - name: Build bản production
         run: npm run build
+
+  # ---- CD: chỉ chạy khi push lên main (sau khi job build xanh) ----
+  docker:
+    name: Build & push Docker image
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Đăng nhập Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Thiết lập Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Lấy mã commit ngắn
+        id: short_sha
+        run: echo "value=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      # Chỉ build stage runner của Dockerfile; image dùng chung tag latest và tag theo commit ngắn.
+      - name: Build và push image (stage runner)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/badminton-booking:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/badminton-booking:${{ steps.short_sha.outputs.value }}
+          build-args: |
+            DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
+            SESSION_SECRET=ci-secret-key-for-github-actions-0123456789abcdef
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy lên Vercel
+    runs-on: ubuntu-latest
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Node.js 22 (có cache npm)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cài Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Kéo thông tin môi trường production từ Vercel
+        run: vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Build bản production cho Vercel
+        run: vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Deploy bản production
+        run: vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"

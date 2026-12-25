@@ -99,3 +99,78 @@ Như vậy không ai push thẳng vào `develop`/`main` được và mọi PR ph
 - Thêm `.github/workflows/ci.yml` (lint → typecheck → test → build, Node 22, cache npm, env giả, không cần CSDL).
 - Thêm badge CI vào đầu `README.md`; nâng `@types/node` lên `^22` cho khớp Node 22 và yêu cầu của Vitest 5.
 - Sau khi PR được gộp: chụp màn hình tab Actions xanh và bật Branch protection cho `develop` như mục trên.
+
+## 2. CD (`feature/cd`)
+
+Nhánh `feature/cd` được tách từ `feature/ci` (cần `ci.yml` của CI), nên khi mở PR hãy gộp `feature/ci` trước hoặc review chung theo thứ tự `feature/ci → feature/cd → develop`. Phần CD được thêm ngay vào `.github/workflows/ci.yml` dưới dạng 2 job nối tiếp job `build`.
+
+### Sơ đồ pipeline đầy đủ
+
+```mermaid
+flowchart LR
+  subgraph PR / push develop
+    A[build: lint → typecheck → test → build]
+  end
+  subgraph push main
+    B[build] --> C[docker: build stage runner & push Docker Hub]
+    C --> D[deploy: Vercel CLI production]
+  end
+```
+
+| Job | Chạy khi | Việc làm |
+| --- | --- | --- |
+| `build` | mọi `push`/`pull_request` vào `develop`, `main` | Lint, typecheck, test, build (như mục 1) |
+| `docker` | chỉ `push` lên `main`, sau `build` | Đăng nhập Docker Hub, build stage `runner` của `Dockerfile`, push 2 tag: `latest` và mã commit ngắn 7 ký tự (`<user>/badminton-booking:<sha>`) |
+| `deploy` | chỉ `push` lên `main`, sau `docker` | `vercel pull` → `vercel build --prod` → `vercel deploy --prebuilt --prod` |
+
+Lý do chỉ chạy trên `main`: `develop` là nhánh tích hợp, mỗi PR đều chạy CI nhưng chưa phát hành; image `latest` và bản production trên Vercel chỉ được cập nhật khi code đã được gộp vào `main`. Trên PR vào `develop`, 2 job `docker`/`deploy` bị bỏ qua (`if`), nên không cần secrets để CI xanh.
+
+### Secrets cần thêm
+
+Vào GitHub repo → **Settings → Secrets and variables → Actions → New repository secret** (mục **Secrets**, không phải Variables). Không ghi token vào bất kỳ file nào trong repo.
+
+| Secret | Ai cung cấp | Lấy ở đâu |
+| --- | --- | --- |
+| `DOCKERHUB_USERNAME` | N.Trường | Tên đăng nhập Docker Hub |
+| `DOCKERHUB_TOKEN` | N.Trường | Docker Hub → Account settings → Personal access tokens → Generate new token (quyền Read & Write) |
+| `VERCEL_TOKEN` | Tr.Huyền | Vercel → Account settings → Tokens → Create |
+| `VERCEL_ORG_ID` | Tr.Huyền | Chạy `vercel link` trong máy rồi xem `.vercel/project.json` (hoặc Vercel → Team/Project Settings) |
+| `VERCEL_PROJECT_ID` | Tr.Huyền | Như trên (cùng file `.vercel/project.json`) |
+
+Ghi chú build Docker: stage `builder` trong `Dockerfile` nhận `ARG DATABASE_URL` và `ARG SESSION_SECRET` giả (giá trị mặc định trùng với biến giả của CI) vì lúc build Next.js không gọi CSDL; image `runner` không chứa 2 biến này, khi chạy thật phải truyền `-e DATABASE_URL=... -e SESSION_SECRET=...` như hướng dẫn trong README. Với Vercel, biến môi trường thật đặt trong Project Settings → Environment Variables (do Tr.Huyền cấu hình), `vercel pull` sẽ kéo về cho bước build.
+
+### Minh chứng "pipeline bắt lỗi"
+
+Sau khi đã mở PR và CI chạy xanh bình thường, tạo 1 commit cố ý sai để thấy CI đỏ rồi sửa lại:
+
+```bash
+# 1) Cố ý làm hỏng test: sửa tạm kết quả mong đợi trong src/lib/booking.test.ts
+#    ví dụ đổi 160_000 thành 999_000 ở test "tính giá thường trong khung 05:00–17:00"
+git add src/lib/booking.test.ts
+git commit -m "test: cố ý làm hỏng test để minh chứng CI bắt lỗi"
+git push origin feature/cd
+```
+
+Mở tab **Actions** của repo → vào lần chạy mới nhất → job `Lint, typecheck, test & build` đỏ ở bước **Chạy test** → chụp màn hình log lỗi (đoạn `FAIL src/lib/booking.test.ts` và dòng `expected ... to deeply equal`).
+
+```bash
+# 2) Sửa lại kết quả đúng
+git revert --no-edit HEAD
+git push origin feature/cd
+```
+
+Tab **Actions** → lần chạy mới xanh hết các bước → chụp màn hình tab Actions xanh (và/hoặc log bước `Chạy test` hiện `Test Files 2 passed`, `Tests 27 passed`).
+
+Ghi 2 lần chạy này vào mô tả PR (mẫu ở dưới). Lưu ý: commit cố ý làm hỏng chỉ đẩy lên nhánh `feature/cd` (PR), không đẩy vào `develop`/`main`.
+
+### Mô tả PR `feature/cd → develop`
+
+- `Dockerfile`: thêm `ARG`/`ENV` biến giả cho stage `builder` để build trong Docker không phụ thuộc `.env` (stage `runner` giữ nguyên, không chứa biến).
+- `.github/workflows/ci.yml`: thêm job `docker` (chạy sau `build`, chỉ push `main`; đăng nhập Docker Hub bằng `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`; build stage `runner` bằng `docker/build-push-action@v6`; push tag `latest` và mã commit ngắn 7 ký tự; cache Buildx qua GHA) và job `deploy` (chạy sau `docker`, chỉ trên `main`; dùng Vercel CLI với `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`).
+- `docs/ci-cd.md`: bổ sung mục CD — sơ đồ pipeline, bảng secrets và chỗ thêm secrets trong GitHub (Settings → Secrets and variables → Actions), hướng dẫn tạo 2 lần chạy minh chứng pipeline bắt lỗi.
+- Không ghi token vào file; mọi token chỉ nằm trong GitHub Secrets.
+
+**Minh chứng pipeline bắt lỗi**
+
+1. Lần chạy đỏ (cố ý làm hỏng test): `<dán link Actions + ảnh chụp log lỗi bước Chạy test>`
+2. Lần chạy xanh sau khi sửa: `<dán link Actions + ảnh chụp tab Actions xanh>`
