@@ -24,6 +24,7 @@ enum BookingStatus {
 
 enum PaymentMethod {
   ON_SITE // trả tại sân (mặc định)
+  BANK_TRANSFER // chuyển khoản QR giả lập
 }
 
 enum PaymentStatus {
@@ -80,6 +81,7 @@ model Booking {
   status        BookingStatus @default(PENDING)
   paymentMethod PaymentMethod @default(ON_SITE)
   paymentStatus PaymentStatus @default(UNPAID)
+  paidAt        DateTime?
   note          String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt

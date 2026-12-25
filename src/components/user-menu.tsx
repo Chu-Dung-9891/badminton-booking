@@ -9,11 +9,17 @@ export async function UserMenu() {
 
   if (!user) {
     return (
-      <div className="flex items-center gap-2 text-sm">
-        <Link href="/dang-nhap" className="rounded-lg px-3 py-2 font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <Link
+          href="/dang-nhap"
+          className="inline-flex h-10 items-center rounded-[10px] px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600/30"
+        >
           Đăng nhập
         </Link>
-        <Link href="/dang-ky" className="rounded-lg bg-emerald-600 px-3 py-2 font-medium text-white hover:bg-emerald-700">
+        <Link
+          href="/dang-ky"
+          className="inline-flex h-10 items-center rounded-[10px] bg-green-600 px-3.5 text-sm font-medium text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-600/30 sm:px-4"
+        >
           Đăng ký
         </Link>
       </div>
@@ -21,17 +27,31 @@ export async function UserMenu() {
   }
 
   return (
-    <div className="flex items-center gap-3 text-sm">
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
       {user.role === "ADMIN" && (
-        <Link href="/admin" className="rounded-lg px-3 py-2 font-medium text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-zinc-800">
+        <Link
+          href="/admin"
+          className="inline-flex h-10 items-center rounded-[10px] px-2.5 text-sm font-medium text-green-700 transition hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600/30 sm:px-3"
+        >
           Quản lý
         </Link>
       )}
-      <span className="hidden text-zinc-700 sm:inline dark:text-zinc-300">
-        Xin chào, <strong>{user.name}</strong>
+      <span className="hidden items-center gap-2 text-sm text-slate-700 sm:flex">
+        <span
+          className="grid size-9 place-items-center rounded-full bg-green-100 text-sm font-semibold text-green-700"
+          aria-hidden="true"
+        >
+          {user.name.trim().charAt(0).toUpperCase()}
+        </span>
+        <span>
+          Xin chào, <strong className="font-semibold text-slate-900">{user.name}</strong>
+        </span>
       </span>
       <form action={logout}>
-        <button type="submit" className="rounded-lg border border-zinc-300 px-3 py-2 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+        <button
+          type="submit"
+          className="inline-flex h-10 items-center rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600/30 sm:px-4"
+        >
           Đăng xuất
         </button>
       </form>
