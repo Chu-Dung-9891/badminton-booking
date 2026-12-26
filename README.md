@@ -64,6 +64,7 @@ npm run dev                  # http://localhost:3000
 | `npm run db:deploy` | Áp migration có sẵn (dùng khi triển khai) |
 | `npm run db:seed` | Nạp dữ liệu mẫu |
 | `npm run db:studio` | Mở Prisma Studio để xem/sửa dữ liệu |
+| `npm run n8n:test` | Gửi một lượt đặt mẫu sang n8n để thử thông báo |
 
 ## Cấu trúc thư mục
 
@@ -165,6 +166,10 @@ docker run -d --name badminton-app -p 3000:3000 \
 
 Kiểm tra kết nối: `http://localhost:3000/api/health` → `{ "status": "ok", "database": "ok" }`.
 
+## Thông báo đặt sân qua n8n
+
+Lượt đặt mới được gửi sang n8n để nhắn Telegram cho chủ sân. Bật n8n bằng `docker compose --profile n8n up -d`, rồi làm theo [docs/n8n/README.md](docs/n8n/README.md).
+
 ## Triển khai trực tuyến (Vercel)
 
 - **Link web (Production):** https://badminton-booking-rho.vercel.app
@@ -187,6 +192,6 @@ Kiểm tra kết nối: `http://localhost:3000/api/health` → `{ "status": "ok"
 5. 🔍 CI với GitHub Actions (N.Trường, `feature/ci`, PR #4) và CD Docker/Vercel (`feature/cd`, PR #5): đã có code, cần chuyển PR sang `develop`
    - ⏳ Đóng gói và đẩy image lên Docker Hub (Q.Phước, `feature/docker-hub`)
 6. ⏳ Triển khai lên Vercel và sơ đồ kiến trúc (Tr.Huyền, `feature/vercel`)
-7. ⏳ Tự động hoá thông báo đặt sân mới với n8n (K.Nam, `feature/n8n-notify`)
+7. 🚧 Tự động hoá thông báo đặt sân mới với n8n: đã có hàm gửi và workflow Telegram, còn chờ nối vào trang đặt sân (`feature/booking`)
 
 Ký hiệu: ✅ xong · 🔍 có Pull Request, chờ xem và gộp · 🚧 đang làm · ⏳ chưa bắt đầu
