@@ -143,7 +143,10 @@ docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." -e SESSION_SECRET="..
 
 ### Chạy migration cho CSDL mới
 
+Image production không kèm Prisma CLI, nên chạy các lệnh này từ mã nguồn của repo (cần Node.js 22 trở lên), với `DATABASE_URL` trong file `.env` trỏ tới CSDL mới:
+
 ```bash
+npm ci
 npm run db:deploy
 npm run db:seed   # tuỳ chọn: dữ liệu mẫu (chủ sân 0900000000 / admin123)
 ```
