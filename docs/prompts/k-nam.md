@@ -131,6 +131,7 @@ Làm Server Action createBooking trong src/app/actions/booking.ts và nối vào
 - TÍNH LẠI giá ở server bằng calcPrice, không tin giá từ trình duyệt.
 - Trong một prisma.$transaction: khóa theo sân bằng $executeRaw`SELECT pg_advisory_xact_lock(hashtext(${courtId}))`, tìm Booking cùng sân, status khác CANCELLED, startTime < end và endTime > start. Có thì trả lỗi "Khung giờ này vừa có người đặt, vui lòng chọn giờ khác". Không có thì tạo Booking (PENDING, ON_SITE, UNPAID).
 - Giải thích cho tôi vì sao cần khóa (2 người bấm cùng lúc).
+- Sau khi transaction xong và trước redirect, gọi after(() => notifyNewBooking(booking)) theo mục "Nối vào trang đặt sân" trong docs/n8n/README.md (src/lib/notify.ts đã có sẵn, không viết lại).
 - Thành công thì revalidatePath trang sân và redirect tới /thanh-toan/<bookingId>.
 - Chỉ tôi cách thử: 2 trình duyệt, 2 tài khoản, đặt cùng sân cùng giờ, chỉ 1 người thành công.
 
@@ -157,15 +158,16 @@ Xong bước này thì dừng: liệt kê file đã đổi, cách thử, rồi c
 
 ## Bước 13. Thông báo đặt sân mới bằng n8n (Ngày 10)
 
+Hàm gửi (`src/lib/notify.ts`), workflow và service n8n trong Docker đã làm sẵn. Phần còn lại là cài theo [docs/n8n/README.md](../n8n/README.md) và thử với lượt đặt thật.
+
 _Dán vào Antigravity_
 
 ```
-Làm trên nhánh feature/n8n-notify tạo từ develop mới nhất (sau khi feature/booking đã gộp), theo docs/prompts/quy-tac-chung.md.
-1. Thêm src/lib/notify.ts: hàm notifyNewBooking(booking) gửi POST JSON tới biến môi trường N8N_WEBHOOK_URL (mã đặt, tên + SĐT khách, tên sân, ngày, giờ bắt đầu–kết thúc giờ Việt Nam, tổng tiền dạng 240.000đ, ghi chú). Không có biến thì bỏ qua. Gọi sau khi tạo Booking bằng after() của Next.js (đọc node_modules/next/dist/docs); lỗi thì console.error, không làm hỏng việc đặt sân.
-2. Thêm N8N_WEBHOOK_URL vào .env.example và docker-compose.yml (service app).
-3. Chỉ tôi dựng workflow n8n: Webhook (POST) → Telegram (bot từ @BotFather, lấy chat id) và/hoặc Gmail. Viết sẵn nội dung tin nhắn tiếng Việt bằng biểu thức n8n.
-4. Xuất workflow ra docs/n8n/thong-bao-dat-san.json (không chứa token), thêm hướng dẫn vào README.md.
-5. Commit, push, viết sẵn mô tả PR vào develop. Nhắc tôi chụp workflow, lần chạy thành công và tin nhắn nhận được.
+Tiếp tục trên nhánh feature/booking, theo docs/prompts/quy-tac-chung.md. Đọc docs/n8n/README.md và src/lib/notify.ts.
+1. Kiểm tra createBooking đã gọi after(() => notifyNewBooking(booking)) sau khi transaction xong; chưa có thì thêm. Không viết lại notify.ts.
+2. Hướng dẫn tôi từng bước cài n8n và bot Telegram theo docs/n8n/README.md. Token chỉ nhập vào n8n, không ghi vào code hay chat.
+3. Chạy npm run n8n:test, rồi đặt thử một sân trên web, kiểm tra có tin Telegram. Tắt n8n rồi đặt thử lần nữa: việc đặt sân vẫn phải thành công.
+4. Nhắc tôi chụp workflow, lần chạy thành công trong Executions và tin nhắn nhận được.
 ```
 
 ## Bước 14. Cập nhật khi develop có code mới (dùng lại nhiều lần)

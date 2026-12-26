@@ -13,8 +13,8 @@ flowchart LR
 
   User["Người dùng (Khách & Chủ sân)"] -->|"HTTPS"| Vercel
   Vercel -->|"Prisma 7 + adapter pg"| Supabase["Supabase PostgreSQL"]
-  Vercel -->|"Webhook đặt sân mới (dự kiến)"| N8N["n8n (Tự động hóa - dự kiến)"]
-  N8N -->|"Gửi thông báo (dự kiến)"| TG["Telegram / Email (dự kiến)"]
+  Vercel -->|"Webhook đặt sân mới (dự kiến)"| N8N["n8n (Tự động hóa)"]
+  N8N -->|"Gửi thông báo"| TG["Telegram của chủ sân"]
 ```
 
 ## Giải thích từng thành phần cho báo cáo
@@ -35,6 +35,6 @@ flowchart LR
    - Cơ sở dữ liệu PostgreSQL cloud miễn phí (tích hợp qua Vercel Marketplace hoặc tạo trực tiếp trên Supabase), lưu trữ bảng `User`, `Court`, `PriceRule`, `Booking`.
    - Kết nối trực tiếp từ Next.js thông qua Prisma 7 driver adapter `@prisma/adapter-pg` (dùng Transaction pooler cổng `6543` trên Vercel, Session pooler cổng `5432` khi chạy migration).
 
-5. **Tự động hóa thông báo (`n8n` → Telegram / Email — dự kiến):**
-   - Dự kiến khi có lượt đặt sân mới hoặc thay đổi trạng thái quan trọng, ứng dụng gửi webhook sang **n8n**.
-   - `n8n` xử lý luồng tự động và gửi thông báo tức thời tới chủ sân qua **Telegram** hoặc **Email** cho khách hàng.
+5. **Tự động hóa thông báo (`n8n` → Telegram):**
+   - Ứng dụng có hàm `notifyNewBooking` gửi webhook kèm khóa bí mật sang **n8n**; `n8n` nhắn thông tin lượt đặt cho chủ sân qua **Telegram**. Workflow và cách cài: [docs/n8n/README.md](n8n/README.md).
+   - Hiện chạy trên máy bằng Docker Compose. Phần còn dự kiến: nối vào trang đặt sân (`feature/booking`) và một n8n có địa chỉ công khai để bản trên Vercel gọi được.

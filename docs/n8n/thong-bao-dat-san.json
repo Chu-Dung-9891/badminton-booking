@@ -1,0 +1,65 @@
+{
+  "name": "Thông báo đặt sân mới",
+  "nodes": [
+    {
+      "id": "b0a7a3f2-6a55-4d0c-9a51-0f4b8c1d2e01",
+      "name": "Webhook đặt sân mới",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5c2f6a0e-3b1d-4e8f-8a77-1d9e0b4c6f21",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dat-san-moi",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "b0a7a3f2-6a55-4d0c-9a51-0f4b8c1d2e02",
+      "name": "Gửi Telegram cho chủ sân",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "DIEN_CHAT_ID_VAO_DAY",
+        "text": "=🏸 <b>Có lượt đặt sân mới</b>\n\n👤 Khách: {{ String($json.body.khachHang ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n📞 SĐT: {{ String($json.body.soDienThoai ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n📍 Sân: {{ String($json.body.san ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n📅 Ngày: {{ String($json.body.ngay ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n⏰ Giờ: {{ String($json.body.gioBatDau ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }} – {{ String($json.body.gioKetThuc ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n💰 Tổng tiền: {{ String($json.body.tongTien ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n📝 Ghi chú: {{ String($json.body.ghiChu || 'Không có').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n🔖 Mã đặt: <code>{{ String($json.body.maDat ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}</code>",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook đặt sân mới": {
+      "main": [
+        [
+          {
+            "node": "Gửi Telegram cho chủ sân",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "pinData": {}
+}
