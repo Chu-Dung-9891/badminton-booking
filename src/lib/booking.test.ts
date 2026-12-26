@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { calcPrice, isOverlap, type PriceRuleLike } from "./booking";
+import {
+  addDaysToDateString,
+  buildHourlySlots,
+  calcPrice,
+  formatMinute,
+  getDayOfWeekVN,
+  getDayRangeVN,
+  getMinPricePerHour,
+  getTodayDateStringVN,
+  isOverlap,
+  isValidDateString,
+  vnDateTime,
+  type PriceRuleLike,
+} from "./booking";
 
 // Tạo mốc thời gian theo giờ Việt Nam (UTC+7) để test không phụ thuộc múi giờ máy chạy.
 function vnTime(year: number, month: number, day: number, hour: number, minute = 0): Date {
@@ -111,5 +124,55 @@ describe("isOverlap", () => {
 
   it("không trùng khi hai khoảng cách nhau", () => {
     expect(isOverlap(slot(17, 19), slot(20, 22))).toBe(false);
+  });
+});
+
+describe("tiện ích ngày giờ Việt Nam và khung giờ", () => {
+  it("kiểm tra ngày hợp lệ dạng YYYY-MM-DD", () => {
+    expect(isValidDateString("2026-12-21")).toBe(true);
+    expect(isValidDateString("2026-02-29")).toBe(false);
+    expect(isValidDateString("21/12/2026")).toBe(false);
+    expect(isValidDateString("")).toBe(false);
+  });
+
+  it("tính ngày hiện tại theo giờ Việt Nam dù UTC đang ở hôm trước", () => {
+    // 20:00 UTC ngày 20/12 = 03:00 sáng ngày 21/12 giờ Việt Nam
+    expect(getTodayDateStringVN(new Date("2026-12-20T20:00:00.000Z"))).toBe("2026-12-21");
+  });
+
+  it("cộng trừ ngày và lấy thứ trong tuần đúng", () => {
+    expect(addDaysToDateString("2026-12-30", 3)).toBe("2027-01-02");
+    expect(getDayOfWeekVN("2026-12-20")).toBe(0); // Chủ nhật
+    expect(getDayOfWeekVN("2026-12-21")).toBe(1); // Thứ Hai
+  });
+
+  it("đổi ngày + phút sang UTC đúng và tạo khoảng trọn ngày", () => {
+    expect(vnDateTime("2026-12-21", 17 * 60).toISOString()).toBe("2026-12-21T10:00:00.000Z");
+    const range = getDayRangeVN("2026-12-21");
+    expect(range.start.toISOString()).toBe("2026-12-20T17:00:00.000Z");
+    expect(range.end.toISOString()).toBe("2026-12-21T17:00:00.000Z");
+    expect(formatMinute(1020)).toBe("17:00");
+  });
+
+  it("dựng khung 1 giờ từ bảng giá mẫu và đánh dấu giờ vàng", () => {
+    const slots = buildHourlySlots(PRICE_RULES, "2026-12-21");
+    expect(slots).toHaveLength(17); // 05:00 đến 22:00
+    expect(slots[0].startMinute).toBe(5 * 60);
+    expect(slots[0].pricePerHour).toBe(80_000);
+    expect(slots[0].isPeak).toBe(false);
+    expect(slots[12].startMinute).toBe(17 * 60);
+    expect(slots[12].pricePerHour).toBe(120_000);
+    expect(slots[12].isPeak).toBe(true);
+    expect(slots[16].endMinute).toBe(22 * 60);
+  });
+
+  it("lấy giá thấp nhất từ bảng giá, ưu tiên quy tắc theo thứ khi có", () => {
+    expect(getMinPricePerHour(PRICE_RULES)).toBe(80_000);
+    const rules: PriceRuleLike[] = [
+      ...PRICE_RULES,
+      { dayOfWeek: 1, startMinute: 5 * 60, endMinute: 22 * 60, pricePerHour: 100_000 },
+    ];
+    expect(getMinPricePerHour(rules, "2026-12-21")).toBe(100_000);
+    expect(getMinPricePerHour(rules, "2026-12-20")).toBe(80_000);
   });
 });
