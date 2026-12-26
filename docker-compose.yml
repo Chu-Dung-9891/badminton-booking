@@ -28,6 +28,9 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-badminton}:${POSTGRES_PASSWORD:-badminton}@db:5432/${POSTGRES_DB:-badminton}?schema=public
       SESSION_SECRET: ${SESSION_SECRET:?Thiếu SESSION_SECRET trong file .env, xem .env.example}
+      # Trống thì app bỏ qua việc gửi thông báo đặt sân
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL_DOCKER:-}
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:-}
       WATCHPACK_POLLING: "true"
     ports:
       - "3000:3000"
@@ -47,5 +50,22 @@ services:
     ports:
       - "8080:8080"
 
+  # Gửi thông báo đặt sân qua Telegram: http://localhost:5678 (hướng dẫn: docs/n8n/README.md)
+  # Chỉ chạy khi gọi: docker compose --profile n8n up -d
+  n8n:
+    image: n8nio/n8n:2.50.20
+    profiles: ["n8n"]
+    restart: unless-stopped
+    environment:
+      GENERIC_TIMEZONE: Asia/Ho_Chi_Minh
+      TZ: Asia/Ho_Chi_Minh
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    ports:
+      # Chỉ mở trên máy này, không cho máy khác trong mạng truy cập
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8ndata:/home/node/.n8n
+
 volumes:
   pgdata:
+  n8ndata:

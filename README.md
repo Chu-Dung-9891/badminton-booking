@@ -64,6 +64,7 @@ npm run dev                  # http://localhost:3000
 | `npm run db:deploy` | Áp migration có sẵn (dùng khi triển khai) |
 | `npm run db:seed` | Nạp dữ liệu mẫu |
 | `npm run db:studio` | Mở Prisma Studio để xem/sửa dữ liệu |
+| `npm run n8n:test` | Gửi một lượt đặt mẫu sang n8n để thử thông báo |
 
 ## Cấu trúc thư mục
 
@@ -127,6 +128,48 @@ docker build --target runner -t badminton-booking .
 docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." -e SESSION_SECRET="..." badminton-booking
 ```
 
+## Docker Hub
+
+- **Tên image:** `mielchu/badminton-booking`
+- **Các tag:** `v1.0`, `latest`
+
+### Biến môi trường cần có
+
+| Biến | Bắt buộc | Mô tả |
+| --- | --- | --- |
+| `DATABASE_URL` | Có | Chuỗi kết nối PostgreSQL, VD: `postgresql://badminton:badminton@<host>:5432/badminton?schema=public` |
+| `SESSION_SECRET` | Có | Khoá ký cookie phiên đăng nhập (tối thiểu 32 ký tự, tự tạo bằng `openssl rand -base64 32`; không dùng khoá mẫu khi chạy thật) |
+| `PORT` | Không | Cổng lắng nghe trong container (mặc định `3000`) |
+| `HOSTNAME` | Không | Địa chỉ lắng nghe (mặc định `0.0.0.0`) |
+
+### Chạy migration cho CSDL mới
+
+Image production không kèm Prisma CLI, nên chạy các lệnh này từ mã nguồn của repo (cần Node.js 22 trở lên), với `DATABASE_URL` trong file `.env` trỏ tới CSDL mới:
+
+```bash
+npm ci
+npm run db:deploy
+npm run db:seed   # tuỳ chọn: dữ liệu mẫu (chủ sân 0900000000 / admin123)
+```
+
+### Pull và chạy image
+
+```bash
+docker pull mielchu/badminton-booking:v1.0
+docker run -d --name badminton-app -p 3000:3000 \
+  -e DATABASE_URL="postgresql://badminton:badminton@<host>:5432/badminton?schema=public" \
+  -e SESSION_SECRET="<khoa-bi-mat-32-ky-tu-tro-len>" \
+  mielchu/badminton-booking:v1.0
+```
+
+> Trên **Windows PowerShell**, viết trên một dòng hoặc dùng dấu backtick `` ` `` thay cho `\`. Nếu chạy cùng container `db` của Docker Compose, thêm `--network badminton-booking_default` và dùng host `db`.
+
+Kiểm tra kết nối: `http://localhost:3000/api/health` → `{ "status": "ok", "database": "ok" }`.
+
+## Thông báo đặt sân qua n8n
+
+Lượt đặt mới được gửi sang n8n để nhắn Telegram cho chủ sân. Bật n8n bằng `docker compose --profile n8n up -d`, rồi làm theo [docs/n8n/README.md](docs/n8n/README.md).
+
 ## Triển khai trực tuyến (Vercel)
 
 - **Link web (Production):** https://badminton-booking-rho.vercel.app
@@ -149,6 +192,6 @@ docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." -e SESSION_SECRET="..
 5. 🔍 CI với GitHub Actions (N.Trường, `feature/ci`, PR #4) và CD Docker/Vercel (`feature/cd`, PR #5): đã có code, cần chuyển PR sang `develop`
    - ⏳ Đóng gói và đẩy image lên Docker Hub (Q.Phước, `feature/docker-hub`)
 6. ⏳ Triển khai lên Vercel và sơ đồ kiến trúc (Tr.Huyền, `feature/vercel`)
-7. ⏳ Tự động hoá thông báo đặt sân mới với n8n (K.Nam, `feature/n8n-notify`)
+7. 🚧 Tự động hoá thông báo đặt sân mới với n8n: đã có hàm gửi và workflow Telegram, còn chờ nối vào trang đặt sân (`feature/booking`)
 
 Ký hiệu: ✅ xong · 🔍 có Pull Request, chờ xem và gộp · 🚧 đang làm · ⏳ chưa bắt đầu
