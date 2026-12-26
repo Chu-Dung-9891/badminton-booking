@@ -127,6 +127,44 @@ docker build --target runner -t badminton-booking .
 docker run -p 3000:3000 -e DATABASE_URL="postgresql://..." -e SESSION_SECRET="..." badminton-booking
 ```
 
+## Docker Hub
+
+- **Tên image:** `mielchu/badminton-booking`
+- **Các tag:** `v1.0`, `latest`
+
+### Biến môi trường cần có
+
+| Biến | Bắt buộc | Mô tả |
+| --- | --- | --- |
+| `DATABASE_URL` | Có | Chuỗi kết nối PostgreSQL, VD: `postgresql://badminton:badminton@<host>:5432/badminton?schema=public` |
+| `SESSION_SECRET` | Có | Khoá ký cookie phiên đăng nhập (tối thiểu 32 ký tự, tự tạo bằng `openssl rand -base64 32`; không dùng khoá mẫu khi chạy thật) |
+| `PORT` | Không | Cổng lắng nghe trong container (mặc định `3000`) |
+| `HOSTNAME` | Không | Địa chỉ lắng nghe (mặc định `0.0.0.0`) |
+
+### Chạy migration cho CSDL mới
+
+Image production không kèm Prisma CLI, nên chạy các lệnh này từ mã nguồn của repo (cần Node.js 22 trở lên), với `DATABASE_URL` trong file `.env` trỏ tới CSDL mới:
+
+```bash
+npm ci
+npm run db:deploy
+npm run db:seed   # tuỳ chọn: dữ liệu mẫu (chủ sân 0900000000 / admin123)
+```
+
+### Pull và chạy image
+
+```bash
+docker pull mielchu/badminton-booking:v1.0
+docker run -d --name badminton-app -p 3000:3000 \
+  -e DATABASE_URL="postgresql://badminton:badminton@<host>:5432/badminton?schema=public" \
+  -e SESSION_SECRET="<khoa-bi-mat-32-ky-tu-tro-len>" \
+  mielchu/badminton-booking:v1.0
+```
+
+> Trên **Windows PowerShell**, viết trên một dòng hoặc dùng dấu backtick `` ` `` thay cho `\`. Nếu chạy cùng container `db` của Docker Compose, thêm `--network badminton-booking_default` và dùng host `db`.
+
+Kiểm tra kết nối: `http://localhost:3000/api/health` → `{ "status": "ok", "database": "ok" }`.
+
 ## Triển khai trực tuyến (Vercel)
 
 - **Link web (Production):** https://badminton-booking-rho.vercel.app
