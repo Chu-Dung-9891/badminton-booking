@@ -16,7 +16,7 @@ export type SerializableSlot = {
   endMinute: number;
   pricePerHour: number;
   isPeak: boolean;
-  status: "available" | "booked" | "past" | "maintenance";
+  status: "available" | "booked" | "past" | "too-far" | "maintenance";
 };
 
 type SlotPickerProps = {
@@ -241,6 +241,8 @@ export function SlotPicker({
                       <span className="text-[11px] font-medium text-red-600">Đã đặt</span>
                     ) : slot.status === "past" ? (
                       <span className="text-[11px] text-slate-500">Đã qua</span>
+                    ) : slot.status === "too-far" ? (
+                      <span className="text-[11px] text-slate-500">Chưa mở đặt</span>
                     ) : slot.status === "maintenance" ? (
                       <span className="text-[11px] text-amber-700">Bảo trì</span>
                     ) : (

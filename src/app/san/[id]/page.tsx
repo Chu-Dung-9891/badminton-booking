@@ -12,6 +12,7 @@ import {
   getTodayDateStringVN,
   isOverlap,
   isValidDateString,
+  MAX_DAYS_AHEAD,
 } from "@/lib/booking";
 import { getCurrentUser } from "@/lib/dal";
 import { formatDateVN } from "@/lib/format";
@@ -48,6 +49,7 @@ async function CourtDetailContent({ params, searchParams }: CourtDetailPageProps
 
   const rawDate = readParam(query.ngay);
   const dateStr = isValidDateString(rawDate) ? rawDate : today;
+  const tooFar = dateStr > addDaysToDateString(today, MAX_DAYS_AHEAD);
   const dayRange = getDayRangeVN(dateStr);
 
   const [court, user, bookings] = await Promise.all([
@@ -84,7 +86,9 @@ async function CourtDetailContent({ params, searchParams }: CourtDetailPageProps
         ? "booked"
         : isPast
           ? "past"
-          : "available";
+          : tooFar
+            ? "too-far"
+            : "available";
 
     return {
       startMinute: slot.startMinute,
@@ -152,6 +156,15 @@ async function CourtDetailContent({ params, searchParams }: CourtDetailPageProps
           className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700"
         >
           Sân này hiện đang tạm bảo trì và chưa nhận đặt lịch mới.
+        </div>
+      )}
+
+      {tooFar && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700"
+        >
+          Chỉ được đặt trước tối đa {MAX_DAYS_AHEAD} ngày. Vui lòng chọn ngày gần hơn.
         </div>
       )}
 

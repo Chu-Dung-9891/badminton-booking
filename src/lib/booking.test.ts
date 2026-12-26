@@ -8,6 +8,7 @@ import {
   getDayRangeVN,
   getMinPricePerHour,
   getTodayDateStringVN,
+  isAlignedToSlots,
   isOverlap,
   isValidDateString,
   vnDateTime,
@@ -164,6 +165,63 @@ describe("tiện ích ngày giờ Việt Nam và khung giờ", () => {
     expect(slots[12].pricePerHour).toBe(120_000);
     expect(slots[12].isPeak).toBe(true);
     expect(slots[16].endMinute).toBe(22 * 60);
+  });
+
+  it("giờ vàng bắt đầu lẻ 30 phút: khung vắt qua 2 mức giá không bị mất và tính từng phần", () => {
+    const rules: PriceRuleLike[] = [
+      { dayOfWeek: null, startMinute: 5 * 60, endMinute: 17 * 60 + 30, pricePerHour: 80_000 },
+      { dayOfWeek: null, startMinute: 17 * 60 + 30, endMinute: 22 * 60, pricePerHour: 120_000 },
+    ];
+    const slots = buildHourlySlots(rules, "2026-12-21");
+    expect(slots).toHaveLength(17);
+    expect(slots.find((slot) => slot.startMinute === 17 * 60)?.pricePerHour).toBe(100_000);
+  });
+
+  it("sân mở cửa lúc 05:30 thì khung đầu tiên là 05:30–06:30, phần cuối dưới 1 giờ bị bỏ", () => {
+    const slots = buildHourlySlots(
+      [{ dayOfWeek: null, startMinute: 5 * 60 + 30, endMinute: 8 * 60, pricePerHour: 80_000 }],
+      "2026-12-21",
+    );
+    expect(slots.map((slot) => formatMinute(slot.startMinute))).toEqual(["05:30", "06:30"]);
+  });
+
+  it("sân nghỉ giữa ngày thì mỗi ca có khung riêng, không có khung trong giờ nghỉ", () => {
+    const slots = buildHourlySlots(
+      [
+        { dayOfWeek: null, startMinute: 14 * 60 + 30, endMinute: 16 * 60 + 30, pricePerHour: 80_000 },
+        { dayOfWeek: null, startMinute: 9 * 60, endMinute: 11 * 60, pricePerHour: 80_000 },
+      ],
+      "2026-12-21",
+    );
+    expect(slots.map((slot) => formatMinute(slot.startMinute))).toEqual([
+      "09:00",
+      "10:00",
+      "14:30",
+      "15:30",
+    ]);
+  });
+
+  it("giá riêng theo thứ chỉ thay phần giờ của nó, giờ khác vẫn dùng giá mọi ngày", () => {
+    const rules: PriceRuleLike[] = [
+      ...PRICE_RULES,
+      { dayOfWeek: 1, startMinute: 7 * 60 + 30, endMinute: 10 * 60, pricePerHour: 100_000 },
+    ];
+    const monday = buildHourlySlots(rules, "2026-12-21");
+    expect(monday).toHaveLength(17);
+    expect(monday.find((slot) => slot.startMinute === 7 * 60)?.pricePerHour).toBe(90_000);
+    const sunday = buildHourlySlots(rules, "2026-12-20");
+    expect(sunday.find((slot) => slot.startMinute === 7 * 60)?.pricePerHour).toBe(80_000);
+  });
+
+  it("chỉ nhận khoảng đặt ghép từ các khung có trong lịch", () => {
+    const slots = buildHourlySlots(
+      [{ dayOfWeek: null, startMinute: 5 * 60 + 30, endMinute: 9 * 60 + 30, pricePerHour: 80_000 }],
+      "2026-12-21",
+    );
+    expect(isAlignedToSlots(slots, 5 * 60 + 30, 7 * 60 + 30)).toBe(true);
+    expect(isAlignedToSlots(slots, 6 * 60, 7 * 60)).toBe(false);
+    expect(isAlignedToSlots(slots, 8 * 60 + 30, 10 * 60 + 30)).toBe(false);
+    expect(isAlignedToSlots(slots, 5 * 60 + 30, 7 * 60)).toBe(false);
   });
 
   it("lấy giá thấp nhất từ bảng giá, ưu tiên quy tắc theo thứ khi có", () => {

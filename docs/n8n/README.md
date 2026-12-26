@@ -8,7 +8,7 @@ flowchart LR
   N8N -->|"Telegram Bot API"| TG["Telegram của chủ sân"]
 ```
 
-> **Trạng thái:** phần gửi và workflow đã sẵn sàng, thử được bằng `npm run n8n:test`. Trang đặt sân (`feature/booking`) chưa có, nên chưa có lượt đặt thật nào kích hoạt thông báo. Xem mục "Nối vào trang đặt sân".
+> **Trạng thái:** phần gửi và workflow đã sẵn sàng, thử được bằng `npm run n8n:test`. Trang đặt sân đã gọi `notifyNewBooking` sau mỗi lượt đặt thành công, nên cài xong các bước dưới đây là lượt đặt thật sẽ gửi thông báo.
 
 ## 1. Tạo bot Telegram
 
@@ -58,14 +58,14 @@ Lệnh này gửi một lượt đặt mẫu, không ghi vào CSDL. Telegram s�
 
 ## Nối vào trang đặt sân
 
-Trong `createBooking` (`src/app/actions/booking.ts`), sau khi transaction tạo Booking xong và trước `redirect()`:
+`createBooking` (`src/app/actions/booking.ts`) đã có sẵn đoạn này, chạy sau khi transaction tạo Booking xong và trước `redirect()`:
 
 ```ts
 import { after } from "next/server";
 import { notifyNewBooking } from "@/lib/notify";
 
-// booking được tạo với include: { user: true, court: true }
-after(() => notifyNewBooking(booking));
+// booking được tạo kèm tên, SĐT của khách và tên sân
+after(() => notifyNewBooking(txResult.booking));
 ```
 
 `after()` chạy sau khi đã trả kết quả cho khách, và `notifyNewBooking` không ném lỗi, nên n8n chậm hay hỏng cũng không ảnh hưởng việc đặt sân.

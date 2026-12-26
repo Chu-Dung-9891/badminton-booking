@@ -5,9 +5,12 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
   addDaysToDateString,
+  buildHourlySlots,
   calcPrice,
   getTodayDateStringVN,
+  isAlignedToSlots,
   isValidDateString,
+  MAX_DAYS_AHEAD,
   vnDateTime,
 } from "@/lib/booking";
 import { requireUser } from "@/lib/dal";
@@ -17,7 +20,6 @@ import { prisma } from "@/lib/prisma";
 export type CreateBookingState = { error?: string } | undefined;
 
 const MAX_BOOKING_HOURS = 4;
-const MAX_DAYS_AHEAD = 30;
 const MAX_NOTE_LENGTH = 300;
 const MINUTES_PER_DAY = 24 * 60;
 
@@ -30,7 +32,7 @@ function parseMinute(formData: FormData, key: string): number | null {
   const raw = readString(formData, key);
   if (!raw || !/^\d+$/.test(raw)) return null;
   const value = Number(raw);
-  if (!Number.isInteger(value) || value < 0 || value > MINUTES_PER_DAY || value % 60 !== 0) {
+  if (!Number.isInteger(value) || value < 0 || value > MINUTES_PER_DAY) {
     return null;
   }
   return value;
@@ -65,7 +67,7 @@ export async function createBooking(
   }
 
   const durationHours = (endMinute - startMinute) / 60;
-  if (durationHours < 1 || durationHours > MAX_BOOKING_HOURS) {
+  if (!Number.isInteger(durationHours) || durationHours > MAX_BOOKING_HOURS) {
     return { error: `Mỗi lượt đặt phải từ 1 đến ${MAX_BOOKING_HOURS} giờ liên tiếp.` };
   }
 
@@ -106,6 +108,10 @@ export async function createBooking(
     const priceResult = calcPrice(court.prices, startTime, endTime);
     if (!priceResult.ok) {
       return { ok: false as const, error: priceResult.error };
+    }
+
+    if (!isAlignedToSlots(buildHourlySlots(court.prices, dateStr), startMinute, endMinute)) {
+      return { ok: false as const, error: "Khung giờ đặt không hợp lệ." };
     }
 
     const conflict = await tx.booking.findFirst({

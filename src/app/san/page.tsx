@@ -11,8 +11,10 @@ import {
   getTodayDateStringVN,
   isOverlap,
   isValidDateString,
+  MAX_DAYS_AHEAD,
   type TimeRange,
 } from "@/lib/booking";
+import { CLOSE_MINUTE, OPEN_MINUTE } from "@/lib/court-validation";
 import { formatDateVN, formatVnd } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 
@@ -29,7 +31,11 @@ type SearchCourtsPageProps = {
   }>;
 };
 
-const HOUR_OPTIONS = Array.from({ length: 18 }, (_, i) => (i + 5) * 60); // 05:00 – 22:00
+// 05:00 – 23:00, khớp giờ mở cửa mà chủ sân được phép đặt trong trang quản lý sân
+const HOUR_OPTIONS = Array.from(
+  { length: (CLOSE_MINUTE - OPEN_MINUTE) / 60 + 1 },
+  (_, i) => OPEN_MINUTE + i * 60,
+);
 
 function readParam(value: string | string[] | undefined): string {
   if (typeof value === "string") return value.trim();
@@ -57,6 +63,8 @@ async function SearchCourtsContent({ searchParams }: SearchCourtsPageProps) {
 
   const rawDate = readParam(params.ngay);
   const dateStr = isValidDateString(rawDate) ? rawDate : today;
+  const maxDate = addDaysToDateString(today, MAX_DAYS_AHEAD);
+  const tooFar = dateStr > maxDate;
   const rawFrom = readParam(params.tu);
   const rawTo = readParam(params.den);
   const fromMinute = parseHourParam(rawFrom);
@@ -91,7 +99,7 @@ async function SearchCourtsContent({ searchParams }: SearchCourtsPageProps) {
     bookingsByCourt.set(booking.courtId, list);
   }
 
-  const availableCourts = invalidRange
+  const availableCourts = invalidRange || tooFar
     ? []
     : courts
         .map((court) => {
@@ -157,6 +165,7 @@ async function SearchCourtsContent({ searchParams }: SearchCourtsPageProps) {
             name="ngay"
             type="date"
             defaultValue={dateStr}
+            max={maxDate}
             className="h-11 w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 transition focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/30"
           />
         </div>
@@ -231,6 +240,14 @@ async function SearchCourtsContent({ searchParams }: SearchCourtsPageProps) {
           className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-600"
         >
           Giờ kết thúc phải sau giờ bắt đầu. Vui lòng chọn lại khung giờ lọc.
+        </div>
+      ) : tooFar ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700"
+        >
+          Chỉ được đặt trước tối đa {MAX_DAYS_AHEAD} ngày. Vui lòng chọn ngày từ{" "}
+          {formatDateVN(getDayRangeVN(maxDate).start)} trở về trước.
         </div>
       ) : (
         <>

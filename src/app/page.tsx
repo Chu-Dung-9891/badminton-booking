@@ -3,7 +3,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CourtCard } from "@/components/booking/court-card";
-import { getMinPricePerHour, getTodayDateStringVN } from "@/lib/booking";
+import {
+  addDaysToDateString,
+  getMinPricePerHour,
+  getTodayDateStringVN,
+  MAX_DAYS_AHEAD,
+} from "@/lib/booking";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -78,6 +83,7 @@ async function QuickSearchForm() {
           type="date"
           defaultValue={today}
           min={today}
+          max={addDaysToDateString(today, MAX_DAYS_AHEAD)}
           className="h-11 w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 transition focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/30"
         />
       </div>
