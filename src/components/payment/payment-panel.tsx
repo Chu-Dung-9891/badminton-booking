@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   chooseOnSite,
@@ -22,6 +22,9 @@ type PaymentPanelProps = {
   initialMethod: PaymentMethodValue;
   totalPrice: number;
 };
+
+/** Số giây chờ trước khi tự về trang đặt sân sau khi đặt thành công. */
+const REDIRECT_SECONDS = 5;
 
 const PRIMARY_BUTTON =
   "inline-flex h-11 items-center justify-center rounded-[10px] bg-green-600 px-5 text-sm font-medium text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-600/30 disabled:cursor-not-allowed disabled:opacity-50";
@@ -142,6 +145,96 @@ function SuccessBox({
   );
 }
 
+function CloseIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Thông báo đặt sân thành công: tự về trang đặt sân sau 5 giây.
+ * Bấm nút tắt, hoặc chọn bất kỳ nút nào khác, thì dừng đếm để khách không lỡ bước thanh toán.
+ */
+function OnSiteSuccess({ message, onSwitchToQr }: { message: string; onSwitchToQr: () => void }) {
+  const router = useRouter();
+  const [closed, setClosed] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(REDIRECT_SECONDS);
+
+  useEffect(() => {
+    if (closed) return;
+    const deadline = Date.now() + REDIRECT_SECONDS * 1000;
+    const timer = window.setInterval(() => {
+      const left = Math.ceil((deadline - Date.now()) / 1000);
+      setSecondsLeft(Math.max(0, left));
+      if (left <= 0) {
+        window.clearInterval(timer);
+        // Tắt luôn thông báo để khách bấm quay lại trang này không bị chuyển đi lần nữa
+        startTransition(() => {
+          router.push("/san");
+          setClosed(true);
+        });
+      }
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, [closed, router]);
+
+  const actions = (
+    <>
+      <Link href="/lich-su" onClick={() => setClosed(true)} className={PRIMARY_BUTTON}>
+        Xem lịch sử đặt
+      </Link>
+      <button type="button" onClick={onSwitchToQr} className={SECONDARY_BUTTON}>
+        Chuyển khoản QR ngay
+      </button>
+    </>
+  );
+
+  if (closed) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p role="status" className="mb-2 text-sm leading-[22px] text-slate-700">
+          Bạn đã chọn trả tại sân. Vui lòng thanh toán tại quầy khi tới sân.
+        </p>
+        {actions}
+        <Link href="/san" className={SECONDARY_BUTTON}>
+          Về trang đặt sân
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative">
+      <SuccessBox title="Đặt sân thành công" message={message}>
+        {/* Trình đọc màn hình chỉ đọc một lần, không đọc lại từng giây */}
+        <p className="sr-only">Tự về trang đặt sân sau {REDIRECT_SECONDS} giây. Bấm nút đóng thông báo để ở lại.</p>
+        <p aria-hidden="true" className="mb-2 text-sm leading-[22px] text-slate-500">
+          {secondsLeft > 0 ? (
+            <>
+              Tự về trang đặt sân sau{" "}
+              <span className="font-semibold tabular-nums text-green-700">{secondsLeft} giây</span>
+            </>
+          ) : (
+            "Đang về trang đặt sân…"
+          )}
+        </p>
+        {actions}
+      </SuccessBox>
+      <button
+        type="button"
+        onClick={() => setClosed(true)}
+        aria-label="Đóng thông báo và ở lại trang này"
+        title="Đóng"
+        className="absolute right-2 top-2 grid size-11 place-items-center rounded-[10px] text-slate-500 transition hover:bg-green-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-green-600/30"
+      >
+        <CloseIcon className="size-5" />
+      </button>
+    </div>
+  );
+}
+
 function FailureAlert({ message }: { message: string }) {
   return (
     <div role="alert" className="flex items-start gap-2 rounded-[10px] border border-red-600/20 bg-red-50 px-4 py-3 text-sm text-red-600">
@@ -155,16 +248,7 @@ function OnSitePayment({ bookingId, onSwitchToQr }: { bookingId: string; onSwitc
   const [state, action, pending] = useActionState(chooseOnSite, undefined);
 
   if (state?.ok) {
-    return (
-      <SuccessBox title="Đặt sân thành công" message={state.message}>
-        <Link href="/lich-su" className={PRIMARY_BUTTON}>
-          Xem lịch sử đặt
-        </Link>
-        <button type="button" onClick={onSwitchToQr} className={SECONDARY_BUTTON}>
-          Chuyển khoản QR ngay
-        </button>
-      </SuccessBox>
-    );
+    return <OnSiteSuccess message={state.message} onSwitchToQr={onSwitchToQr} />;
   }
 
   return (
